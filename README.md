@@ -4,6 +4,15 @@ LetSpeakUp is a personal English speaking coach that runs as a web app on your p
 
 **App:** https://fadhilmarzuki.github.io/LetSpeakUp/
 
+## Tracks
+There are 4 tracks. Each one teaches the same 13 skills with its own phrases, examples and practice scenarios:
+- 🏥 Health professional (the original course)
+- 🎒 School student
+- ✈️ Traveller
+- ☕ Daily conversation
+
+Progress is saved separately for each track. The track can be changed in Settings.
+
 ## Phase 1 features
 - 13 lessons, each with a goal, a Malay summary, key ideas, phrases, a model answer, a drill and a self-check
 - Phrase drill: listen to a model voice, repeat the phrase, and get a clarity score from speech-to-text

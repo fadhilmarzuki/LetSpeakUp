@@ -137,7 +137,9 @@ select,input[type=range],input[type=text],input[type=password]{width:100%;font-s
    Speech-to-text uses the browser's built-in service (Chrome → Google).
    ========================================================= */
 
-// ---------- Lesson content ----------
+import {TRACKS, GEN, TR, FREE_PROMPTS, BENCH_PROMPTS} from './tracks.js';
+
+// ---------- Lesson content (original 'pro' track) ----------
 const LESSONS = [
 {id:1,title:"First impression hacks",min:15,week:1,
  goal:"In the first 30 seconds, people should feel you are warm and competent.",
@@ -319,7 +321,21 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const dayDiff = (a,b) => Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000);
 function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), ms); }
-const lessonById = id => id==='free'?FREE: id==='bench'?BENCH: LESSONS.find(l=>l.id==id);
+const track = () => (S && TRACKS[S.track]) ? S.track : 'pro';
+const dk = id => (track()==='pro'?'':track()+'-')+id;   // per-track done/check key
+const pkey = id => (track()==='pro'?'':track()+'-')+'L'+id;   // phrase-score key prefix
+function personalise(o){ const n=((S.settings.name||'').trim()||TRACKS[track()].defaultName).replace(/["\\{}]/g,''); return JSON.parse(JSON.stringify(o).replace(/\{name\}/g, n)); }
+function trackLesson(id){
+  const base=LESSONS.find(l=>l.id==id); if(!base) return null;
+  const t=track(); if(t==='pro') return personalise(base);
+  const g=GEN[id]||{}, o=(TR[t]||{})[id]||{};
+  const m=Object.assign({}, base, g, o); m.studio=Object.assign({}, base.studio, o.studio||{});
+  return personalise(m);
+}
+const allLessons = () => LESSONS.map(l=>trackLesson(l.id));
+const lessonById = id => id==='free'? personalise({...FREE, studio:{...FREE.studio, prompts:FREE_PROMPTS[track()]}})
+  : id==='bench'? personalise({...BENCH, studio:{...BENCH.studio, prompts:[BENCH_PROMPTS[track()]]}})
+  : trackLesson(id);
 
 // ---------- Storage ----------
 const KEY='letspeakup_v1';
@@ -345,9 +361,9 @@ function dayNumber(){ return dayDiff(S.startDate, today())+1; }
 function weekNumber(){ return clamp(Math.floor((dayNumber()-1)/7)+1,1,4); }
 function nextLesson(){
   const w=weekNumber();
-  for(const id of PLAN[w]) if(!S.done[id]) return lessonById(id);
-  for(const l of LESSONS) if(!S.done[l.id]) return l;
-  return LESSONS[0];
+  for(const id of PLAN[w]) if(!S.done[dk(id)]) return lessonById(id);
+  for(const l of LESSONS) if(!S.done[dk(l.id)]) return lessonById(l.id);
+  return lessonById(1);
 }
 
 // IndexedDB for benchmark recordings
@@ -406,6 +422,7 @@ function route(){
   try{ speechSynthesis.cancel(); }catch(e){}
   const h=(location.hash||'#home').slice(1); const [v,arg]=h.split('/');
   window.scrollTo(0,0);
+  if(v==='track' || !S.track) return viewTrack();
   if(v==='lessons') return viewLessons();
   if(v==='lesson') return viewLesson(+arg);
   if(v==='studio') return viewStudio(arg||'free');
@@ -417,9 +434,21 @@ function route(){
 }
 
 // ---------- Views ----------
+function viewTrack(){
+  setNav('settings'); setHeader('Choose your track', 'Pilih situasi yang paling sesuai', S.track?'#home':null);
+  app.innerHTML=`<div class="card"><p style="margin-top:0">The 13 lessons teach the same speaking skills in every track. Your track changes the <b>phrases, examples and practice scenarios</b> to match your situation.</p>
+    <p class="muted small" style="margin:0">Setiap laluan ada 13 pelajaran yang sama. Frasa, contoh dan senario latihan disesuaikan dengan situasi anda. Boleh ditukar bila-bila masa di Settings.</p></div>
+    ${Object.entries(TRACKS).map(([k,t])=>`<button class="card lesson-item" data-t="${k}" style="width:100%;text-align:left;cursor:pointer;font:inherit;${track()===k&&S.track?'border:2px solid var(--brand2)':''}">
+      <div class="lesson-num" style="font-size:24px">${t.icon}</div><div class="grow"><b>${esc(t.name)}</b><div class="muted small">${esc(t.bm)}</div></div>${track()===k&&S.track?'<span class="tag good">Current</span>':'<span class="muted">›</span>'}</button>`).join('')}
+    <div class="card"><label class="muted small">Your name (used in the model introductions)</label>
+      <input type="text" id="tName" maxlength="30" placeholder="e.g. Aiman" value="${esc(S.settings.name||'')}"></div>`;
+  $('#tName').oninput=e=>{ S.settings.name=e.target.value; save(); };
+  $$('[data-t]').forEach(b=>b.onclick=()=>{ S.track=b.dataset.t; save(); toast(TRACKS[S.track].icon+' '+TRACKS[S.track].name+' track'); if(location.hash==='#home') route(); else location.hash='#home'; });
+}
+
 function viewHome(){
-  setNav('home'); setHeader('LetSpeakUp', 'Your personal English speaking coach');
-  const d=dayNumber(), w=weekNumber(), nl=nextLesson(), doneN=Object.values(S.done).filter(Boolean).length;
+  setNav('home'); const T=TRACKS[track()]; setHeader('LetSpeakUp', T.icon+' '+T.name+' track');
+  const d=dayNumber(), w=weekNumber(), nl=nextLesson(), doneN=LESSONS.filter(l=>S.done[dk(l.id)]).length;
   const r = S.routine[today()] || [false,false,false,false];
   const items=["Warm-up: read one paragraph aloud slowly (2 min)","Shadowing: repeat a short English clip (5 min)","Lesson work: phrases + drill (6 min)","Record one practice in the Studio (2 min)"];
   app.innerHTML = `
@@ -428,6 +457,7 @@ function viewHome(){
     <div class="stat"><b>${streak()}🔥</b><span>Day streak</span></div>
     <div class="stat"><b>${doneN}/13</b><span>Lessons</span></div>
   </div>
+  <a href="#track" class="card row" style="text-decoration:none;color:inherit;padding:10px 14px"><span style="font-size:22px">${TRACKS[track()].icon}</span><span class="grow"><b>${esc(TRACKS[track()].name)}</b> <span class="muted small">track</span></span><span class="tag">Change</span></a>
   <div class="card">
     <div class="muted small">Week ${w} · Today's lesson</div>
     <h2 style="margin-top:4px">Lesson ${nl.id}: ${esc(nl.title)}</h2>
@@ -447,16 +477,16 @@ function viewHome(){
 }
 
 function viewLessons(){
-  setNav('lessons'); setHeader('Lessons', '13 lessons · 4 weeks');
+  setNav('lessons'); setHeader('Lessons', TRACKS[track()].icon+' '+TRACKS[track()].name+' · 13 lessons');
   let html='';
   for(const w of [1,2,3,4]){
     html+=`<h3 style="margin:16px 4px 8px;color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.05em">Week ${w}</h3>`;
     for(const id of PLAN[w]){ const l=lessonById(id); const best=bestScore(id);
-      html+=`<a class="card lesson-item" href="#lesson/${id}"><div class="lesson-num ${S.done[id]?'done':''}">${S.done[id]?'✓':id}</div><div class="grow"><b>${esc(l.title)}</b><div class="muted small">${l.min} min ${best!=null?` · Best Studio score <span class="tag ${tagCls(best)}">${best}</span>`:''}</div></div><span class="muted">›</span></a>`; }
+      html+=`<a class="card lesson-item" href="#lesson/${id}"><div class="lesson-num ${S.done[dk(id)]?'done':''}">${S.done[dk(id)]?'✓':id}</div><div class="grow"><b>${esc(l.title)}</b><div class="muted small">${l.min} min ${best!=null?` · Best Studio score <span class="tag ${tagCls(best)}">${best}</span>`:''}</div></div><span class="muted">›</span></a>`; }
   }
   app.innerHTML=html;
 }
-function bestScore(id){ const s=S.sessions.filter(x=>x.lesson==id); return s.length?Math.max(...s.map(x=>x.score)):null; }
+function bestScore(id){ const s=S.sessions.filter(x=>x.lesson==id && (x.track||'pro')===track()); return s.length?Math.max(...s.map(x=>x.score)):null; }
 const tagCls = v => v>=80?'good':v>=50?'ok':'bad';
 
 function phraseRows(list, keyPrefix){
@@ -500,27 +530,27 @@ function bindPhrases(root){
 function viewLesson(id){
   const l=lessonById(id); if(!l||id==='free') return viewLessons();
   setNav('lessons'); setHeader(`Lesson ${l.id}: ${l.title}`, `Week ${l.week} · ${l.min} min`, '#lessons');
-  const ch=S.checks[id]||[];
+  const ch=S.checks[dk(id)]||[];
   app.innerHTML=`
   <div class="card"><div class="goal"><b>Goal:</b> ${esc(l.goal)}</div><div class="bm" style="margin-top:10px"><b>Ringkasan (BM):</b> ${esc(l.bm)}</div></div>
   <div class="card"><h2>Key ideas</h2><ul class="clean">${l.ideas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-  <div class="card"><h2>Phrases to say aloud</h2><p class="muted small" style="margin-top:0">Tap 🔊 to listen. Tap 🎤 and say it. You get a clarity score.</p>${phraseRows(l.phrases, 'L'+id)}</div>
+  <div class="card"><h2>Phrases to say aloud</h2><p class="muted small" style="margin-top:0">Tap 🔊 to listen. Tap 🎤 and say it. You get a clarity score.</p>${phraseRows(l.phrases, pkey(id))}</div>
   <div class="card"><h2>${esc(l.model.title)}</h2><blockquote>${esc(l.model.text)}</blockquote><button class="btn ghost" id="playModel">🔊 Listen to the model</button></div>
   <div class="card"><h2>${esc(l.tips.title)}</h2><ul class="clean">${l.tips.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="card"><h2>Practice drill</h2><ol class="clean" style="padding-left:22px">${l.drill.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
     <a class="btn big" href="#studio/${id}">🎥 Open Practice Studio</a></div>
   <div class="card"><h2>Self-check</h2>${l.checks.map((c,i)=>`<label class="check"><input type="checkbox" data-c="${i}" ${ch[i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}
-    <label class="check" style="margin-top:8px;border-top:1px solid var(--line);padding-top:12px"><input type="checkbox" id="doneCb" ${S.done[id]?'checked':''}><b>Mark this lesson as completed</b></label></div>
+    <label class="check" style="margin-top:8px;border-top:1px solid var(--line);padding-top:12px"><input type="checkbox" id="doneCb" ${S.done[dk(id)]?'checked':''}><b>Mark this lesson as completed</b></label></div>
   <div class="row" style="margin-bottom:12px">${id>1?`<a class="btn ghost grow" href="#lesson/${id-1}">‹ Lesson ${id-1}</a>`:''}${id<13?`<a class="btn ghost grow" href="#lesson/${id+1}">Lesson ${id+1} ›</a>`:''}</div>`;
   bindPhrases(app);
   $('#playModel').onclick=()=>TTS.speak(l.model.text.replace(/\s*\/\/?\s*/g,', '));
-  $$('input[data-c]').forEach(cb=>cb.onchange=()=>{ const a=S.checks[id]||[]; a[+cb.dataset.c]=cb.checked; S.checks[id]=a; markDay(); save(); });
-  $('#doneCb').onchange=e=>{ S.done[id]=e.target.checked; markDay(); save(); if(e.target.checked) toast('Lesson '+id+' completed. Well done!'); };
+  $$('input[data-c]').forEach(cb=>cb.onchange=()=>{ const a=S.checks[dk(id)]||[]; a[+cb.dataset.c]=cb.checked; S.checks[dk(id)]=a; markDay(); save(); });
+  $('#doneCb').onchange=e=>{ S.done[dk(id)]=e.target.checked; markDay(); save(); if(e.target.checked) toast('Lesson '+id+' completed. Well done!'); };
 }
 
 function viewWarmup(){
   setNav('home'); setHeader('Phrase warm-up','Listen · repeat · score','#home');
-  const all=[]; LESSONS.forEach(l=>l.phrases.forEach((p,i)=>all.push({p, k:'L'+l.id+'-'+i, l:l.id})));
+  const all=[]; allLessons().forEach(l=>l.phrases.forEach((p,i)=>all.push({p, k:pkey(l.id)+'-'+i, l:l.id})));
   const pick=[]; const pool=[...all]; while(pick.length<5&&pool.length){ pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
   app.innerHTML=`<div class="card"><h2>5 phrases for today</h2><p class="muted small" style="margin-top:0">Listen first, then say each phrase 3 times. Score 90% or more to pass.</p>
     ${pick.map(x=>{ const [sit,say]=x.p; const b=S.phraseBest[x.k]; return `<div class="phrase" data-k="${x.k}" data-say="${esc(say)}"><button class="icon-btn" data-act="play">🔊</button><div class="grow"><div class="sit">Lesson ${x.l} · ${esc(sit)}</div><div class="say">${esc(say)}</div><div class="res">${b!=null?`<span class="tag ${tagCls(b)}">Best ${b}%</span>`:''}</div></div><button class="icon-btn rec" data-act="rec">🎤</button></div>`; }).join('')}
@@ -908,7 +938,7 @@ function viewReport(){
   if(!R.saved){
     R.saved=true;
     const metrics={}; R.items.forEach(i=>metrics[i.key]={v:i.value,s:i.score});
-    const sess={id:Date.now(), date:new Date().toISOString(), lesson:L.id, score:R.score, dur:Math.round(R.dur), metrics};
+    const sess={id:Date.now(), date:new Date().toISOString(), lesson:L.id, track:track(), score:R.score, dur:Math.round(R.dur), metrics};
     S.sessions.push(sess); if(S.sessions.length>300) S.sessions=S.sessions.slice(-300);
     if(L.id==='bench'){ S.bench.push(sess); if(R.blob) idbPut('bench-'+sess.id, R.blob).catch(()=>{}); }
     markDay(); save(); R.sessId=sess.id;
@@ -943,14 +973,14 @@ function viewReport(){
 
 // ---------- Progress ----------
 function viewProgress(){
-  setNav('progress'); setHeader('Progress', `Started ${S.startDate}`);
-  const ss=S.sessions, last=ss.slice(-20);
+  setNav('progress'); setHeader('Progress', `${TRACKS[track()].icon} ${TRACKS[track()].name} · started ${S.startDate}`);
+  const ss=S.sessions.filter(x=>(x.track||'pro')===track()), last=ss.slice(-20);
   const avg=ss.length?Math.round(ss.reduce((a,x)=>a+x.score,0)/ss.length):0;
   let spark='';
   if(last.length>=2){ const W=300,H=70,p=6; const pts=last.map((s,i)=>[p+i*(W-2*p)/(last.length-1), H-p-(s.score/100)*(H-2*p)]);
     spark=`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="#2f6fb0" stroke-width="2.5" points="${pts.map(x=>x.join(',')).join(' ')}"/>${pts.map(x=>`<circle cx="${x[0]}" cy="${x[1]}" r="3" fill="#2f6fb0"/>`).join('')}</svg>`; }
-  const phraseN=Object.keys(S.phraseBest).length, phrase90=Object.values(S.phraseBest).filter(v=>v>=90).length;
-  const B=S.bench, b1=B[0], b2=B.length>1?B[B.length-1]:null;
+  const phraseN=Object.keys(S.phraseBest).filter(k=>k.startsWith(pkey(''))).length, phrase90=Object.entries(S.phraseBest).filter(([k,v])=>k.startsWith(pkey(''))&&v>=90).length;
+  const B=S.bench.filter(x=>(x.track||'pro')===track()), b1=B[0], b2=B.length>1?B[B.length-1]:null;
   const bkeys=[['pace','Pace'],['pauses','Pauses'],['fillers','Fillers'],['tone','Sentence endings'],['variety','Voice variety'],['smile','Smile'],['eye','Eye contact'],['steady','Steady head']];
   app.innerHTML=`
   <div class="grid3" style="margin-bottom:14px">
@@ -968,7 +998,7 @@ function viewProgress(){
       <video id="bplay" controls playsinline class="hide" style="width:100%;margin-top:10px;border-radius:12px;background:#000;transform:scaleX(-1)"></video>`}
   </div>
   <div class="card"><h2>Lessons</h2><table class="t"><tr><th>Lesson</th><th class="num">Done</th><th class="num">Best score</th><th class="num">Sessions</th></tr>
-    ${LESSONS.map(l=>{ const b=bestScore(l.id), n=ss.filter(x=>x.lesson==l.id).length; return `<tr><td><a href="#lesson/${l.id}">${l.id}. ${esc(l.title)}</a></td><td class="num">${S.done[l.id]?'✅':''}</td><td class="num">${b!=null?`<span class="tag ${tagCls(b)}">${b}</span>`:'–'}</td><td class="num">${n||'–'}</td></tr>`; }).join('')}</table></div>
+    ${allLessons().map(l=>{ const b=bestScore(l.id), n=ss.filter(x=>x.lesson==l.id&&(x.track||'pro')===track()).length; return `<tr><td><a href="#lesson/${l.id}">${l.id}. ${esc(l.title)}</a></td><td class="num">${S.done[dk(l.id)]?'✅':''}</td><td class="num">${b!=null?`<span class="tag ${tagCls(b)}">${b}</span>`:'–'}</td><td class="num">${n||'–'}</td></tr>`; }).join('')}</table></div>
   <div class="card"><h2>Phrases</h2><p>${phraseN} phrases practised · <b>${phrase90}</b> at 90% or higher</p><a class="btn ghost" href="#warmup">🗣️ Phrase warm-up</a></div>`;
   $$('[data-play]').forEach(b=>b.onclick=async()=>{ const blob=await idbGet('bench-'+b.dataset.play).catch(()=>null); const v=$('#bplay'); if(!blob){ toast('Recording not found on this phone'); return; } v.src=URL.createObjectURL(blob); v.classList.remove('hide'); v.play(); });
 }
@@ -979,6 +1009,12 @@ function viewSettings(){
   TTS.refresh();
   const s=S.settings;
   app.innerHTML=`
+  <div class="card"><h2>Track & name</h2>
+    <a href="#track" class="row" style="text-decoration:none;color:inherit;padding:6px 0"><span style="font-size:22px">${TRACKS[track()].icon}</span><span class="grow"><b>${esc(TRACKS[track()].name)}</b><div class="muted small">${esc(TRACKS[track()].bm)}</div></span><span class="tag">Change</span></a>
+    <label class="muted small">Your name (used in the model introductions)</label>
+    <input type="text" id="sName" maxlength="30" placeholder="${esc(TRACKS[track()].defaultName)}" value="${esc(s.name||'')}">
+    <p class="muted small" style="margin-bottom:0">Progress and scores are kept separately for each track.</p>
+  </div>
   <div class="card"><h2>Speech</h2>
     <label class="muted small">Speech-to-text accent</label>
     <select id="sLang">${[['en-US','English (US)'],['en-GB','English (UK)'],['en-AU','English (Australia)'],['en-IN','English (India)'],['en-SG','English (Singapore)']].map(([v,n])=>`<option value="${v}" ${s.lang===v?'selected':''}>${n}</option>`).join('')}</select>
@@ -1001,7 +1037,8 @@ function viewSettings(){
     <p class="muted small">Everything is saved on this phone only. Clearing Chrome's site data will delete it.</p>
     <div class="row wrap"><button class="btn ghost" id="exp">⬇ Export backup</button><label class="btn ghost" style="cursor:pointer">⬆ Import<input type="file" id="imp" accept="application/json" class="hide"></label><button class="btn warn" id="reset">Reset all</button></div>
   </div>
-  <p class="muted small" style="text-align:center">LetSpeakUp v1.0 · Phase 1<br>Camera and voice are analysed on your phone. Speech-to-text is done by Chrome (Google).</p>`;
+  <p class="muted small" style="text-align:center">LetSpeakUp v1.1 · Phase 1<br>Camera and voice are analysed on your phone. Speech-to-text is done by Chrome (Google).</p>`;
+  $('#sName').oninput=e=>{ s.name=e.target.value; save(); };
   $('#sLang').onchange=e=>{ s.lang=e.target.value; save(); };
   $('#sVoice').onchange=e=>{ s.voice=e.target.value; save(); };
   $('#sRate').oninput=e=>{ s.rate=+e.target.value; $('#rateV').textContent=s.rate; save(); };

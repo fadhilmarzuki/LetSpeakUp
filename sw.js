@@ -1,6 +1,6 @@
 // LetSpeakUp service worker: offline app shell + cached face-tracker files
-const VERSION = 'lsu-v1.0.0';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const VERSION = 'lsu-v1.1.0';
+const SHELL = ['./', './index.html', './tracks.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN = ['cdn.jsdelivr.net', 'storage.googleapis.com'];
 
 self.addEventListener('install', e => {
