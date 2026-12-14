@@ -1,1 +1,1021 @@
-1
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LetSpeakUp</title>
+<meta name="description" content="Personal English speaking coach: 13 lessons with live voice and face feedback.">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --ink:#1b2433; --muted:#5d6b80; --line:#e2e7ef;
+  --brand:#1f3a5f; --brand2:#2f6fb0; --accent:#f2a33a;
+  --good:#1f9d63; --ok:#d98a12; --bad:#d64545;
+  --good-bg:#e5f6ee; --ok-bg:#fdf2df; --bad-bg:#fbe6e6;
+  --radius:16px; --nav-h:64px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--bg);padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px 18px 16px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px}
+header.top .back{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:20px;width:38px;height:38px;border-radius:12px;cursor:pointer}
+header.top h1{font-size:19px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sub{font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,40,80,.06);border:1px solid var(--line)}
+.card h2{font-size:18px;margin:0 0 8px}
+.card h3{font-size:16px;margin:14px 0 6px;color:var(--brand)}
+.muted{color:var(--muted);font-size:15px}
+.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:620px){.grid-md-3{grid-template-columns:repeat(3,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;cursor:pointer;background:var(--brand2);color:#fff;text-decoration:none;min-height:46px}
+.btn.big{width:100%;font-size:18px;padding:15px}
+.btn.ghost{background:#eaf1fa;color:var(--brand)}
+.btn.warn{background:var(--bad)}
+.btn.accent{background:var(--accent);color:#2a1a00}
+.btn:disabled{opacity:.5;cursor:default}
+.icon-btn{border:0;background:#eaf1fa;color:var(--brand);width:44px;height:44px;border-radius:12px;font-size:20px;cursor:pointer;flex:none}
+.icon-btn.rec{background:var(--bad-bg);color:var(--bad)}
+.icon-btn.listening{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--brand)}
+.stat span{font-size:13px;color:var(--muted)}
+.bm{background:#fff8ea;border-left:4px solid var(--accent);padding:10px 12px;border-radius:10px;font-size:15px}
+.goal{background:#eaf3fc;border-left:4px solid var(--brand2);padding:10px 12px;border-radius:10px}
+ul.clean{margin:6px 0;padding-left:20px}
+ul.clean li{margin:4px 0}
+blockquote{margin:8px 0;padding:10px 12px;background:#f2f5f9;border-radius:10px;font-style:italic}
+.lesson-item{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.lesson-num{width:44px;height:44px;border-radius:12px;background:#eaf1fa;color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.lesson-num.done{background:var(--good);color:#fff}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#eef1f6;color:var(--muted);font-weight:600}
+.tag.good{background:var(--good-bg);color:var(--good)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.phrase{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}
+.phrase:first-of-type{border-top:0}
+.phrase .sit{font-size:13px;color:var(--muted)}
+.phrase .say{font-weight:600}
+.phrase .res{font-size:14px;margin-top:4px}
+.miss{color:var(--bad);text-decoration:underline wavy}
+.hit{color:var(--good)}
+label.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.check input{width:22px;height:22px;flex:none;margin-top:2px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font-size:13px;color:var(--muted);font-weight:600}
+table.t td.num,table.t th.num{text-align:center}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:flex;z-index:30}
+nav.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;gap:2px}
+nav.bottom a .i{font-size:22px;line-height:1}
+nav.bottom a.on{color:var(--brand2)}
+/* Studio */
+.stage{position:relative;background:#0e1724;border-radius:var(--radius);overflow:hidden;aspect-ratio:3/4;max-height:62vh;width:100%;margin:0 auto 12px}
+@media(min-width:620px){.stage{aspect-ratio:4/3}}
+.stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.stage .nocam{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb3cc;text-align:center;padding:20px;font-size:16px}
+.hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+.hud .toprow{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.chip{background:rgba(10,20,35,.72);color:#fff;border-radius:999px;padding:6px 11px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+.dot{width:11px;height:11px;border-radius:50%;background:#64748b;display:inline-block}
+.dot.on{background:#34d399;box-shadow:0 0 8px #34d399}
+.dot.warn{background:#fbbf24}
+.dot.off{background:#f87171}
+.vol{width:90px;height:9px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}
+.vol i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#fbbf24,#f87171);transition:width .08s}
+.live-tx{background:rgba(10,20,35,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:15px;min-height:22px;max-height:70px;overflow:hidden}
+.countdown{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,20,35,.55);color:#fff;text-align:center;font-size:18px;padding:20px}
+.countdown b{font-size:72px;line-height:1.1}
+.prompt{background:#eef4fb;border-radius:12px;padding:12px;margin:8px 0;font-size:16px}
+.script{background:#fffdf5;border:1px dashed #e6c88a;border-radius:12px;padding:12px;font-size:18px;line-height:1.7;margin:8px 0}
+.targets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+/* Report */
+.score-ring{width:130px;height:130px;margin:0 auto 6px;display:block}
+.metric{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.metric:first-child{border-top:0}
+.metric .ico{font-size:24px;width:34px;text-align:center;flex:none}
+.metric .val{font-weight:700;font-size:18px}
+.metric .tip{font-size:14px;color:var(--muted)}
+.bar{height:8px;border-radius:8px;background:#e9edf3;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%}
+.tx{font-size:16px;line-height:1.7}
+.tx .f{background:var(--bad-bg);color:var(--bad);border-radius:4px;padding:0 3px}
+.tx .g{background:var(--good-bg);color:var(--good);border-radius:4px;padding:0 3px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translateX(-50%);background:#1b2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;max-width:90vw;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+select,input[type=range],input[type=text],input[type=password]{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.spark{width:100%;height:70px}
+.notice{background:var(--ok-bg);color:#7a4c00;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header class="top" id="hdr"></header>
+<main id="app"></main>
+<nav class="bottom" id="nav">
+  <a href="#home" data-v="home"><span class="i">🏠</span>Home</a>
+  <a href="#lessons" data-v="lessons"><span class="i">📚</span>Lessons</a>
+  <a href="#studio/free" data-v="studio"><span class="i">🎥</span>Practice</a>
+  <a href="#progress" data-v="progress"><span class="i">📈</span>Progress</a>
+  <a href="#settings" data-v="settings"><span class="i">⚙️</span>Settings</a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* =========================================================
+   LetSpeakUp — personal English speaking coach (Phase 1)
+   Everything runs on the phone. Camera/voice never uploaded.
+   Speech-to-text uses the browser's built-in service (Chrome → Google).
+   ========================================================= */
+
+// ---------- Lesson content ----------
+const LESSONS = [
+{id:1,title:"First impression hacks",min:15,week:1,
+ goal:"In the first 30 seconds, people should feel you are warm and competent.",
+ bm:"Orang menilai kita dalam beberapa saat pertama. Senyum, pandang mata, sebut nama mereka, dan perkenalkan diri dengan ayat yang ringkas dan jelas.",
+ ideas:["People judge two things fast: warmth (are you friendly?) and competence (do you know your job?). Show warmth first.","Your body speaks before your mouth. Stand straight, smile, make eye contact, then speak.","Use their name early. It is the easiest way to sound warm.","Have a ready-made self-introduction of 2–3 sentences. Never invent it on the spot.","End the first meeting with a forward line: what happens next."],
+ phrases:[["Meeting someone","Nice to meet you, Dr Lim. I've heard a lot about your work."],["Forgot their name","I'm sorry, could you tell me your name again?"],["Starting small talk","How was your journey here?"],["Showing interest","That sounds interesting. How did you get into that?"],["Ending politely","It was really nice talking to you. Let's keep in touch."],["Forward line","I'll email you the details tomorrow."],["Short introduction","Hi, I'm Fadhil from JKN Kedah. I look after the NCD programmes. Nice to meet you."]],
+ model:{title:"Self-introduction formula: Name + role + one interesting point + link to them",text:"Good morning, I'm Dr Fadhil. I lead the non-communicable disease unit at the Kedah State Health Department. Most of my work is on diabetes and mental health in the community. I'm looking forward to working with your team on this."},
+ tips:{title:"Pronunciation focus",items:["\"Nice to MEET you\": stress meet, not you.","\"Department\" = de-PART-ment.","Finish your final sounds: nice (not \"nai\"), meet (not \"mee\")."]},
+ drill:["Write your long and short self-introductions. Learn them by heart.","In front of the camera: smile, count \"one\", then say the short version. Repeat 5 times.","Record the long version in the Studio. Under 20 seconds? Did your voice go down at each full stop?","This week, introduce yourself to one new person in English."],
+ checks:["I smiled and made eye contact before speaking","I used the other person's name at least once","My introduction was under 20 seconds","I ended with a forward line"],
+ studio:{focus:["smile","eye","pace","tone","duration"],minSec:8,maxSec:20,script:true,
+   prompts:["Say your long self-introduction to the camera. Smile first, then speak.","Say your short (corridor) introduction. Smile, pause, then speak."],
+   include:[["i'm","i am","my name"]]}},
+{id:2,title:"Build trust with your voice",min:11,week:1,
+ goal:"Sound calm and credible, even when your grammar is not perfect.",
+ bm:"Cara kita bercakap lebih penting daripada tatabahasa. Cakap perlahan, suara turun di hujung ayat, berhenti sekejap (pause) dan bukan \"erm\".",
+ ideas:["Pace: aim for about 130 words per minute. That feels slow to you but normal to listeners.","Downward ending: your voice goes down at the end of a statement. Going up sounds unsure, like a question.","Pause instead of filler. A 1–2 second silence sounds thoughtful. \"Erm… ah…\" sounds lost.","Stress the key word. In each sentence, push one important word a little louder and longer.","Volume: speak to the person at the back of the room, not the person next to you."],
+ phrases:[["Thinking time","Let me think about that for a moment."],["Rephrase","Let me put it another way."],["Buy a second","That's a good question."],["Lost your place","So, to come back to my main point."],["Stress: who","We need more screening."]],
+ model:{title:"The pause map ( / short pause, // long pause )",text:"Good morning everyone. // Today / I want to share three things. // First, / our screening numbers. / Second, / the main problems. / And third, / what we need from the districts."},
+ tips:{title:"Stress practice: say it 3 times, stressing a different word",items:["WE need more screening. (not another team)","We NEED more screening. (it is urgent)","We need MORE screening. (the amount is too low)"]},
+ drill:["Choose any paragraph from a KKM circular or an English news article.","Mark it with / and // pauses. Underline one stress word per sentence.","Read the pause map in the Studio. Then read it again 20% slower.","Check your filler count. Next recording, aim for half."],
+ checks:["My voice went down at the end of statements","I paused at least once every two sentences","Fewer than 3 fillers per minute","Someone at the back of a room could hear me"],
+ studio:{focus:["pace","pauses","tone","fillers","volume","variety"],minSec:10,maxSec:40,script:true,
+   prompts:["Read the pause map aloud. Pause at every / and //. Let your voice go down at each full stop."],
+   include:[["three things"],["districts"]]}},
+{id:3,title:"Confidence wins",min:10,week:1,
+ goal:"Sound sure of yourself, even when you feel nervous inside.",
+ bm:"Keyakinan datang daripada persediaan, bukan bakat. Guna ayat pendek dan tegas, berhenti meminta maaf tanpa sebab, dan sediakan jawapan untuk soalan yang dijangka.",
+ ideas:["Confidence comes from preparation. You are a specialist. Your content is strong. Only the English is new.","Short, direct sentences sound confident. \"Maybe\", \"I think\", \"just\" sound weak.","Stop over-apologising. Never say \"Sorry, my English is not good\".","Prepare for the top 3 questions you expect.","Nervous is normal. Breathe out slowly before you speak."],
+ phrases:[["Instead of 'maybe we can try'","I recommend we start next month."],["Instead of 'I just want to share'","I'd like to share three points."],["Instead of 'I'm not sure but'","Based on our data, the trend is improving."],["Instead of 'Is it okay if I ask'","I have one question."],["Correcting yourself","Let me correct that. I meant thirty percent."],["Don't know the answer","That's a good question. I'll check and get back to you by Friday."],["Don't guess","I'd rather not guess. Let me confirm with the team."]],
+ model:{title:"PREP: Point → Reason → Example → Point again",text:"We should extend walking football to more KOSPEN localities. It gets inactive adults moving in a fun way. In the October tournament, many participants were people who never exercised before. So I recommend we expand it next year."},
+ tips:{title:"Weak vs strong",items:["Weak: \"Sorry, I just want to maybe share a little bit…\" → Strong: \"I'd like to share three points.\"","Weak: \"I think maybe we can try to…\" → Strong: \"I recommend we…\"","Weak: \"Sorry for my bad English.\" → Strong: say nothing, just speak."]},
+ drill:["Write 5 sentences you often say at work. Rewrite each in the strong style.","Answer a question in PREP in under 45 seconds in the Studio.","Do a power pose for 1 minute before your next meeting.","Write the 3 questions you fear most and practise your answers aloud."],
+ checks:["I did not apologise for my English","I used \"I recommend\" or \"I suggest\" instead of \"maybe\"","My answer followed PREP","I said \"I'll get back to you\" instead of guessing"],
+ studio:{focus:["pace","fillers","tone","content","duration","eye"],minSec:20,maxSec:45,
+   prompts:["Answer in PREP: Should Kedah expand walking football to more KOSPEN localities?","Answer in PREP: What is the most important thing to improve diabetes control in Kedah?","Answer in PREP: Should every health clinic have a counsellor?","Answer in PREP: Why should staff take short breaks during work?"],
+   include:[["recommend","suggest","should"],["for example","example","in our","last year","in the"],["so i","so we","that's why","therefore"]],avoid:["sorry","maybe","i think","just"]}},
+{id:4,title:"Speak up in any room",min:10,week:2,
+ goal:"Say something useful in every meeting, early, without waiting for the perfect moment.",
+ bm:"Bercakap awal dalam mesyuarat (5–10 minit pertama). Lebih lama kita tunggu, lebih susah untuk mula. Gunakan ayat \"jambatan\" untuk masuk perbualan.",
+ ideas:["The 10-minute rule: say something in the first 10 minutes. Even a short question counts.","Point first, then reason. Busy people want your conclusion first.","Build on others. Connecting to what someone said is the safest way in.","Prepare one contribution before every meeting: one question, one data point, or one suggestion.","Online: turn on the camera when you speak and say your name first."],
+ phrases:[["Agree and add","I agree with Dr Sarmiza. I'd like to add one point."],["Build on an idea","Building on what En Shamsul said."],["Give data","Just to share some numbers from Kedah."],["Ask a question","Could I ask a quick question about the timeline?"],["Different view","I see it slightly differently."],["Bring it to action","So what are the next steps for the states?"],["Represent your state","From Kedah's side, our main concern is staffing."],["Online meeting","This is Fadhil from Kedah."]],
+ model:{title:"The 3-sentence contribution: Link → Point → Ask or action",text:"Building on that point, in Kedah our HbA1c control is still below target. Could the national team share how other states improved it?"},
+ tips:{title:"Online meetings",items:["Unmute early, so there is no delay.","If two people speak at once: \"Sorry, please go ahead.\" Then: \"Thank you. As I was saying…\""]},
+ drill:["Before your next meeting, read the agenda and write one 3-sentence contribution.","Say it aloud 3 times (use the Studio).","In the meeting, speak within 10 minutes.","Practise each bridge phrase with a different name and topic."],
+ checks:["I spoke in the first 10 minutes","I used a bridge phrase","I gave my point before my reason","I prepared my contribution before the meeting"],
+ studio:{focus:["pace","tone","content","duration","fillers"],minSec:8,maxSec:30,
+   partner:["The national target for diabetes screening next year will increase by ten percent. Any comments from the states?","We plan to reduce the number of KOSPEN reports to quarterly. What do the states think?","The mental health screening data from most states is still incomplete. Any feedback?"],
+   prompts:["Listen to the chairperson, then give a 3-sentence contribution: Link, Point, Ask."],
+   include:[["building on","i agree","adding to","i'd like to add","just to share","from kedah"],["kedah","our"],["could","what are","can we","next steps","?"]]}},
+{id:5,title:"Storytelling secrets",min:13,week:2,
+ goal:"Turn your data and experience into short stories that people remember.",
+ bm:"Data meyakinkan otak, cerita menyentuh hati. Struktur: situasi → masalah → tindakan → hasil → pengajaran. Satu orang, satu saat, butiran yang spesifik.",
+ ideas:["One person, one moment. \"A 52-year-old lorry driver in Baling\" beats \"many patients\".","Use the simple past tense for stories: I went, she said, we found.","Show a feeling: surprised, worried, proud.","End with the lesson in one sentence.","Keep it under 90 seconds."],
+ phrases:[["Start a story","Let me tell you about a patient I met in Baling."],["Memory","I still remember the day when we opened the clinic."],["Turn","At first, we thought it was the medicine, but then we realised it was the diet."],["Turning point","The turning point was when his wife joined the session."],["Lesson","And that's why I believe in community programmes."],["Lesson","What this taught me is simple."]],
+ model:{title:"SPARL example: Situation → Problem → Action → Result → Lesson",text:"In 2021, during COVID, I was the district health officer in Padang Terap. Many elderly people in the villages could not reach the vaccination centre. So we took the vaccine to them: mobile teams, drive-through, even house visits. Within a few weeks, our coverage of the elderly went up sharply. What this taught me is simple: if people cannot come to the service, the service must go to the people."},
+ tips:{title:"SPARL starter phrases",items:["Situation: \"Last year, in a clinic in Padang Terap…\"","Problem: \"The problem was…\"","Action: \"So we decided to…\"","Result: \"Within three months…\"","Lesson: \"What this taught me is…\""]},
+ drill:["Write 3 stories using SPARL: one success, one failure, one about a patient.","Cut each to under 90 seconds and record it in the Studio.","Check your tenses: every action verb in the past tense?","Use one story to open your next talk."],
+ checks:["My story had one specific person or moment","I used the past tense consistently","I ended with a one-sentence lesson","It was under 90 seconds"],
+ studio:{focus:["pace","pauses","tone","variety","content","duration","smile"],minSec:30,maxSec:90,script:true,
+   prompts:["Tell the Padang Terap vaccination story (model above) in your own words.","Tell a story about a patient or community member who changed. Use SPARL.","Tell a story about a programme that failed, and what you learned."],
+   include:[["the problem","problem was","but"],["so we","we decided","i decided"],["taught me","lesson","that's why","what this"]]}},
+{id:6,title:"Body language",min:15,week:2,
+ goal:"Make your body support your words, so people trust you before they judge your English.",
+ bm:"Bahasa badan yang tenang dan terbuka menutup kelemahan bahasa. Berdiri tegak, tangan kelihatan, gerak isyarat sederhana, pandang mata, dan jangan gelisah.",
+ ideas:["Stand or sit tall. Feet flat, shoulders relaxed and back.","Hands visible. Gesture at waist to chest level.","Eye contact: one person, one sentence, then move.","Stillness = confidence. No pen-clicking, swaying or touching your face.","Match words and body: say \"this is important\", lean forward and slow down.","Nod and smile while others speak."],
+ phrases:[["Counting gesture","There are three reasons. First, cost. Second, time. Third, staff."],["Key point","This is the most important point."],["Slides","As you can see on this slide, the trend is going down."]],
+ model:{title:"Presenting with slides: Touch, turn, talk",text:"Look at the slide, turn to the audience, then speak. Never talk to the screen. Hold the clicker in one hand and keep the other hand free for gestures."},
+ tips:{title:"Do and avoid",items:["Do: open palms when explaining. Avoid: pointing a finger at people.","Do: count with fingers. Avoid: hands in pockets.","Do: lean forward slightly when listening. Avoid: arms crossed.","Do: one step forward for your key point. Avoid: walking around without a reason."]},
+ drill:["Record 1 minute explaining a topic. Watch the replay with the sound off.","Practise the triangle: look left, centre, right, one sentence each.","Practise counting gestures with one, two, three fingers.","In your next meeting, notice one habit and stop it."],
+ checks:["My hands were visible and calm","I held eye contact for one sentence at a time","I did not fidget","With the sound off, I still looked confident"],
+ studio:{focus:["eye","steady","smile","pace","duration"],minSec:40,maxSec:75,
+   prompts:["Explain one NCD programme to the camera for 1 minute. Keep your head steady and look at the lens.","Explain the 3 reasons why people should be screened for diabetes. Use counting gestures.","Explain your unit's work to a new staff member for 1 minute."],
+   include:[["first"],["second"],["third","finally"]]}},
+{id:7,title:"Make people like you",min:15,week:3,
+ goal:"Build quick rapport so people enjoy talking with you and want to help you.",
+ bm:"Orang suka orang yang berminat dengan mereka. Tanya soalan susulan, ingat butiran kecil, beri pujian yang ikhlas dan spesifik, dan biar mereka bercakap lebih banyak.",
+ ideas:["Be interested, not interesting. Good questions do the work.","Follow-up questions show you really listened.","Remember small details and ask about them next time.","Specific praise works better than general praise.","The 70/30 rule: let them talk 70% of the time.","Find something in common fast: hometown, university, children, food, football."],
+ phrases:[["Family","Are your children still in school?"],["Occupation","How long have you been in this post?"],["Recreation","Do you get time for sport?"],["Dreams","What would you like to achieve with this programme?"],["Keep going","Really? Tell me more."],["Keep going","How did that happen?"],["Specific praise","Your slide on the district comparison was very clear."],["Specific thanks","Thank you for getting the data to me so quickly. It saved my report."]],
+ model:{title:"Small talk toolkit: FORD",text:"When you don't know what to say, ask about Family, Occupation, Recreation or Dreams. Then ask one follow-up question."},
+ tips:{title:"General vs specific praise",items:["\"Good presentation.\" → \"Your slide on the district comparison was very clear.\"","\"Nice event.\" → \"The registration was so smooth today. Well organised.\""]},
+ drill:["Write one question for each FORD letter. Say each one aloud 3 times.","At your next break, use two FORD questions and two follow-ups.","Each day this week, give one specific compliment in English.","After a conversation, note one detail about the person."],
+ checks:["I asked at least two follow-up questions","The other person talked more than me","My praise was specific","I remembered one detail to use next time"],
+ studio:{focus:["smile","eye","tone","content","pace"],minSec:10,maxSec:40,
+   partner:["Hi, I'm Aina from the state education department. This is my first time at a health meeting.","Good morning. I just came back from a conference in Kuala Lumpur last week.","Hello. I'm new here. I just moved from Sabah to Kedah."],
+   prompts:["Listen, then reply warmly: introduce yourself, show interest, and ask one or two follow-up questions."],
+   include:[["nice to meet","welcome","good morning","hello","hi"],["?"],["how","what","tell me"]]}},
+{id:8,title:"Give tough feedback fast",min:17,week:3,
+ goal:"Tell someone clearly what must change, in under two minutes, without damaging the relationship.",
+ bm:"Beri maklum balas secara peribadi dan segera. Gunakan SBI: Situasi → Tingkah laku → Kesan, kemudian minta perubahan. Fokus pada perbuatan, bukan pada orang.",
+ ideas:["Private, soon, specific: within a day or two, one-to-one, one clear behaviour.","Behaviour, not personality: \"The report came in late\", not \"You are lazy\".","Say the hard part clearly. Too much softening means the message is lost.","Ask, then agree on one action and a date."],
+ phrases:[["Open","Do you have two minutes? I want to talk about yesterday's meeting."],["Permission","Can I give you some feedback?"],["Care","I want to be honest with you because I want you to do well."],["Use 'and'","I know you've been very busy, and this still needs to change."],["Their view","What do you think?"],["Support","How can I help you with this?"],["Request","From now on, please send me the slides a day before."]],
+ model:{title:"SBI + Request example",text:"Asyraf, do you have two minutes? I want to talk about yesterday's meeting. The slides had last year's screening data. Two districts questioned our numbers, and that made us look unprepared. I know you were under time pressure. What happened? Okay. From now on, please send me the slides a day before. Can you do that?"},
+ tips:{title:"Avoid",items:["\"You always…\" / \"You never…\" (starts an argument)","\"I'm not angry, but…\" (sounds angry)","\"Everyone is complaining about you\" (vague, hurtful)"]},
+ drill:["Write a real issue in SBI + Request.","Say it aloud 3 times. Under 90 seconds?","Practise: \"I understand. I'm not blaming you. I just want us to fix this.\"","Also practise positive SBI to praise good work."],
+ checks:["I described behaviour, not personality","I explained the impact","I asked for their view","We agreed on one clear action"],
+ studio:{focus:["pace","tone","content","duration","eye","fillers"],minSec:20,maxSec:90,
+   prompts:["A staff member sent the monthly report 5 days late. Give SBI + Request feedback.","A colleague used last year's data in slides for the district meeting. Give SBI + Request feedback.","A staff member did an excellent job at the training. Give positive SBI feedback."],
+   include:[["yesterday","last week","in the meeting","this morning","in the training","this month"],["affected","made us","impact","that means","because of"],["next time","from now on","please","keep doing"],["what do you think","what happened","can you","how can i help"]],avoid:["you always","you never","lazy","everyone is complaining"]}},
+{id:9,title:"Handle difficult people smartly",min:13,week:3,
+ goal:"Stay calm and in control when someone is rude, aggressive, negative or keeps blocking you.",
+ bm:"Jangan balas emosi dengan emosi. Kekal tenang, akui perasaan mereka, cari apa yang mereka sebenarnya mahu, dan tetapkan sempadan dengan sopan tetapi tegas.",
+ ideas:["Don't take the bait. Your calm is your power.","Slow down even more. Lower your voice and speak slower than them.","Find the real need: fear, stress, or a need to feel respected.","Set a boundary if they cross the line, politely but firmly.","Move to solutions with a forward-looking question."],
+ phrases:[["The attacker","I can see you're upset. Let's look at what happened."],["The complainer","What would a good solution look like for you?"],["The blocker","What would need to change to make it possible?"],["The talker","Thank you, Dr Ahmad. Let's hear from the others too."],["The silent one","Before we finish, what might stop this from happening?"],["Dismissive senior","I understand. May I just show you one number?"],["Boundary","I want to help you with this. But I can't continue if we're shouting."]],
+ model:{title:"BIFF reply for email and WhatsApp: Brief, Informative, Friendly, Firm",text:"Dear Dr X, thank you for your message. The data was submitted on 5 December, as shown in the attached email. I'm happy to discuss this further at Tuesday's meeting. Regards, Fadhil."},
+ tips:{title:"Voice",items:["Lower and slower than the other person.","Pause before you answer. Breathe out first."]},
+ drill:["Pick one difficult person. Which type are they? Write your two best lines.","Practise \"I can see you're upset\" in a calm, low, slow voice.","Rewrite one angry email you received as a BIFF reply.","Role-play with the Studio partner."],
+ checks:["My voice stayed calm and slow","I acknowledged their feeling before answering","I asked a forward-looking question","I set a boundary when needed"],
+ studio:{focus:["pace","tone","variety","content","steady","fillers"],minSec:10,maxSec:45,
+   partner:["This is ridiculous! Your unit keeps asking us for data every week. Do you think we have nothing else to do?","It's not possible. We cannot do the screening this month. Don't ask me again.","Why is the state always blaming the districts? Your targets are not realistic at all!"],
+   prompts:["Listen to the difficult person. Reply calmly: acknowledge the feeling, then move to a solution."],
+   include:[["i can see","i understand","i hear","i know"],["let's","what would","how can we","what can we"]],avoid:["calm down","not my problem","you're wrong","your fault"]}},
+{id:10,title:"Say \"no\" and be likable",min:10,week:3,
+ goal:"Decline requests clearly, without guilt, and keep a good relationship.",
+ bm:"Tolak permintaan, bukan orangnya. Beri sebab ringkas, tawarkan alternatif, dan jangan janji \"cuba\" jika jawapannya sebenarnya \"tidak\".",
+ ideas:["A clear no is kinder than a weak yes.","Say no to the task, not the person. Thank them first.","Short reason only. Long explanations sound like excuses.","Offer an alternative: another time, another person, a smaller part.","Buy time when you are not sure."],
+ phrases:[["No time","I'd like to help, but I can't take this on right now."],["Partial yes","I can't do the whole report, but I can review the diabetes section."],["Later","Not this month, but I could do it in February."],["Buy time","Let me check my schedule and get back to you by tomorrow."],["Not your role","That's outside my unit. The right person is Dr Husrul."],["Boss asks too much","I can do this. Which of my current tasks should I put on hold?"],["Repeated pressure","I understand it's important. My answer is still no this time."]],
+ model:{title:"Positive No: Thanks + No + Short reason + Alternative",text:"Thank you for thinking of me. I'm not able to give the talk on the 20th. I'm away on leave that week. Dr Husrul covers the mental health programme. Would you like me to ask him?"},
+ tips:{title:"Avoid",items:["\"I'll try\" when you mean no.","\"Sorry, sorry, so sorry…\" (one sorry is enough, or none).","Inventing a reason."]},
+ drill:["List 3 requests you often get but want to refuse.","Write a Positive No for each and say it aloud 3 times.","Practise the broken record: repeat your no calmly in the same words.","Use \"Let me get back to you\" at least once this week."],
+ checks:["I thanked them first","My reason was one sentence","I offered an alternative","I did not say \"I'll try\" when I meant no"],
+ studio:{focus:["tone","content","pace","smile","duration"],minSec:8,maxSec:35,
+   partner:["Dr Fadhil, can you give a talk at our school programme this Saturday morning?","Can your unit prepare the full state report for the minister by tomorrow?","Could you join one more committee? We meet every Friday afternoon."],
+   prompts:["Listen to the request. Reply with a Positive No: Thanks + No + Short reason + Alternative."],
+   include:[["thank you","thanks"],["not able","can't","cannot","unable","not this"],["but i can","could","would you like","instead","maybe next","how about","in february","next month"]],avoid:["i'll try","sorry sorry"]}},
+{id:11,title:"Interrupt smoothly",min:10,week:4,
+ goal:"Enter or redirect a conversation politely when someone talks too long or goes off topic.",
+ bm:"Kadang-kadang kita perlu mencelah. Caranya: sebut nama, akui apa yang mereka kata, kemudian sambung dengan ayat \"jambatan\". Tunggu mereka berhenti bernafas, bukan berhenti bercakap.",
+ ideas:["Timing: wait for a breath or the end of a sentence.","Name + acknowledge + bridge. Their name gets attention.","Body signal first: lean forward or raise your hand slightly.","Keep your interruption short."],
+ phrases:[["Add a point","Sorry to jump in. Can I add something here?"],["Clarify","Can I just check what you mean by coverage?"],["Off topic","That's a good point. Could we come back to it under AOB?"],["As chair","Thank you, Dr Ahmad. In the interest of time, let's hear from Kubang Pasu."],["Time pressure","I'm sorry to interrupt. We have ten minutes left, so let's decide on this."],["Correct wrong info","Sorry, just a quick correction. The target is thirty percent, not forty."],["Someone interrupts you","Let me just finish this point, then I'd love to hear your view."],["You interrupted by mistake","Sorry, please go ahead."]],
+ model:{title:"Name → Acknowledge → Bridge → Your point",text:"Dr Ahmad, that's an important point about manpower. Can I link it to the budget issue? We only have funding for two more posts this year."},
+ tips:{title:"Chairing tip",items:["As chair you have the right to interrupt. Do it warmly but firmly, then summarise: \"So, Dr X's point is that we need more staff. Noted. Next item.\""]},
+ drill:["Learn by heart: add, clarify, off topic, someone interrupts you.","Watch a panel on YouTube. At each pause, say an interrupt line.","In your next meeting, use \"Can I just check what you mean by…\" once.","If you chair, use \"in the interest of time\" once."],
+ checks:["I used their name","I acknowledged their point first","I waited for a breath, not mid-sentence","My interruption was short"],
+ studio:{focus:["content","tone","pace","duration"],minSec:5,maxSec:25,
+   partner:["So as I was saying, when I was in Penang in 2015 we also had this problem, and before that in Perak the situation was similar, and I remember the director at that time said that we should always think about the budget first, and then the manpower, and also the training…","The coverage is very low, very low, and I think the main reason is the people themselves, they don't want to come, and also the weather, and the roads, and the festive season, and the school holidays…"],
+   prompts:["The speaker is going on too long. Interrupt smoothly: Name, Acknowledge, Bridge, Point."],
+   include:[["sorry to","can i","may i","in the interest of time","excuse me"],["good point","important point","thank you","i agree"],["let's","could we","can we"]]}},
+{id:12,title:"Defuse any conflict",min:15,week:4,
+ goal:"Turn a tense disagreement into a calm problem-solving conversation.",
+ bm:"Dalam konflik, uruskan emosi dulu, baru masalah. Akui perasaan, ulang semula apa yang mereka kata, cari titik persamaan, kemudian bincang penyelesaian bersama. Sama seperti prinsip PFA.",
+ ideas:["Emotion first, problem second.","Positions vs interests: solve the 'why' behind the demand.","Find common ground: \"We both want the programme to succeed.\"","Use \"we\" and \"I\", not \"you\".","It's the same as PFA. You already teach this. Now use it in English."],
+ phrases:[["Listen","Please tell me what happened."],["Empathise","I can understand why you're frustrated."],["Agree","We both want the screening targets met."],["Partner","What can we do together to fix this?"],["Understand","Help me understand your concern."],["Paraphrase","So what you're saying is the timeline is too short. Is that right?"],["Disagree softly","I see your point. Here's my concern."],["Pause","Let's take a short break and come back to this."]],
+ model:{title:"LEAP in action (district vs state)",text:"I hear you. Your team is already stretched, and new targets feel unfair. We both want Kedah to improve, and we don't want to burn out your staff. Let's look at which activities we can combine or drop. What would help your team most?"},
+ tips:{title:"Avoid (heats things up)",items:["\"Calm down.\" (it never works)","\"That's not my problem.\"","\"You're wrong.\" → better: \"I see it differently.\"","\"But…\" after an apology → better: \"and…\""]},
+ drill:["Recall a real conflict. Write what you would say at each LEAP step.","Practise paraphrasing with a family member 3 times this week.","Record the LEAP example. Your voice should get slower and lower.","Replace \"but\" with \"and\" in all your emails for one day."],
+ checks:["I named their feeling before discussing facts","I paraphrased their point","I found one point of common ground","I asked \"what can we do together\"?"],
+ studio:{focus:["tone","pace","variety","content","steady","duration"],minSec:15,maxSec:60,
+   partner:["The state keeps giving us new targets without extra staff. It's impossible! Nobody listens to the districts.","Your unit changed the reporting format again without asking us. Now my staff have to redo everything!","We did all the work for the programme, but in the state report, our district's name is not even mentioned."],
+   prompts:["Respond with LEAP: Listen (done), Empathise, Agree, Partner."],
+   include:[["i hear","i understand","i can understand","i can see"],["we both","both want","same goal","all want"],["together","what can we","let's","what would help"]],avoid:["calm down","not my problem","you're wrong"]}},
+{id:13,title:"Listen like a leader",min:11,week:4,
+ goal:"Make people feel truly heard, and understand English speakers better at the same time.",
+ bm:"Dengar untuk faham, bukan untuk menjawab. Ulang semula, tanya soalan terbuka, dan selesa dengan diam. Mendengar dengan baik juga membantu kita faham English.",
+ ideas:["Listening is your secret weapon. Good listening makes you look wise.","Listen to understand, not to reply.","Paraphrase to check understanding. It also gives you time to think.","Open questions (what, how, tell me) get more information.","Comfortable silence: wait 2 seconds after they stop.","It is OK to ask them to repeat. Leaders check understanding."],
+ phrases:[["Paraphrase","So, if I understand correctly, you're saying the staff need more training."],["Didn't catch it","Sorry, could you say that again a bit slower?"],["Unknown word","What do you mean by scalability here?"],["Go deeper","Can you give me an example?"],["Feelings","How do you feel about it?"],["Summarise","So the two main issues are staffing and data. Is that right?"],["Close","Thank you. That's very helpful. Let me think about it and get back to you."]],
+ model:{title:"Shadowing (ear training)",text:"Play a short English clip. Pause after each sentence and repeat it exactly, same speed and tone. 10 minutes a day."},
+ tips:{title:"The 3 levels of listening",items:["1. Internal: you think about your reply → they feel ignored.","2. Focused: you focus on their words → they feel heard.","3. Global: you notice words, tone, body and feeling → they feel understood."]},
+ drill:["In your next conversation, paraphrase at least twice.","Count to two silently after someone finishes.","Shadow a 2-minute TED talk every day this week.","Ask three open questions before giving your own view."],
+ checks:["I didn't interrupt or prepare my answer while they talked","I paraphrased at least once","I asked open questions","I asked them to repeat when I didn't understand"],
+ studio:{focus:["content","tone","pace","eye","duration"],minSec:8,maxSec:40,
+   partner:["Honestly, the main problem in our clinic is not the patients. It's that our nurses are doing three jobs at once, and the new system keeps crashing, so the data is always late.","I think the programme is good, but the community leaders were not involved from the start, so now they don't feel it's their programme.","The training last week was useful, but it was too short. My staff still don't know how to use the screening form."],
+   prompts:["Listen carefully. Then paraphrase what they said and ask one open question."],
+   include:[["so if i understand","so what you're saying","so you're saying","if i understand","so you mean","so the main"],["?"],["how","what","can you"]]}}
+];
+
+const FREE = {id:'free',title:"Free practice",studio:{focus:["pace","pauses","tone","fillers","variety","volume","smile","eye","steady"],minSec:20,maxSec:120,
+  prompts:["Talk for 1 minute about your work this week.","Explain why mental health matters at work.","Describe your district or hometown to a visitor.","Give a 1-minute update on a programme you lead.","Explain one public health problem in Kedah and one solution."]}};
+const BENCH = {id:'bench',title:"Benchmark recording",studio:{focus:["pace","pauses","tone","fillers","variety","volume","smile","eye","steady","duration"],minSec:45,maxSec:75,
+  prompts:["Introduce yourself and explain one programme you are proud of. Aim for about 1 minute."]}};
+
+const PLAN = {1:[1,2,3],2:[4,5,6],3:[7,8,9,10],4:[11,12,13]};
+
+// ---------- Helpers ----------
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const dayDiff = (a,b) => Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000);
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), ms); }
+const lessonById = id => id==='free'?FREE: id==='bench'?BENCH: LESSONS.find(l=>l.id==id);
+
+// ---------- Storage ----------
+const KEY='letspeakup_v1';
+const DEFAULTS = {startDate:null, done:{}, checks:{}, phraseBest:{}, sessions:[], bench:[], days:[], routine:{},
+  settings:{lang:'en-US', voice:'', rate:0.9, camera:true, transcript:true}};
+function load(){
+  let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  const base = JSON.parse(JSON.stringify(DEFAULTS));
+  if(!s) return base;
+  return Object.assign(base, s, {settings:Object.assign(base.settings, s.settings||{})});
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Could not save (storage full?)'); } }
+if(!S.startDate){ S.startDate = today(); save(); }
+function markDay(){ const d=today(); if(!S.days.includes(d)){ S.days.push(d); save(); } }
+function streak(){
+  const set=new Set(S.days); let n=0; const d=new Date();
+  if(!set.has(today())) d.setDate(d.getDate()-1);
+  while(true){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(set.has(k)){n++; d.setDate(d.getDate()-1);} else break; }
+  return n;
+}
+function dayNumber(){ return dayDiff(S.startDate, today())+1; }
+function weekNumber(){ return clamp(Math.floor((dayNumber()-1)/7)+1,1,4); }
+function nextLesson(){
+  const w=weekNumber();
+  for(const id of PLAN[w]) if(!S.done[id]) return lessonById(id);
+  for(const l of LESSONS) if(!S.done[l.id]) return l;
+  return LESSONS[0];
+}
+
+// IndexedDB for benchmark recordings
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('letspeakup',1); r.onupgradeneeded=()=>r.result.createObjectStore('rec'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbPut(k,v){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction('rec','readwrite'); tx.objectStore('rec').put(v,k); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function idbGet(k){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction('rec','readonly'); const r=tx.objectStore('rec').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbClear(){ const db=await idb(); return new Promise((res)=>{ const tx=db.transaction('rec','readwrite'); tx.objectStore('rec').clear(); tx.oncomplete=()=>res(); }); }
+
+// ---------- Text-to-speech ----------
+const TTS = {
+  voices:[],
+  refresh(){ try{ this.voices = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ this.voices=[]; } },
+  pick(){ const want=S.settings.voice; return this.voices.find(v=>v.voiceURI===want) || this.voices.find(v=>v.lang.replace('_','-')===S.settings.lang) || this.voices[0] || null; },
+  speak(text, onend){
+    if(!('speechSynthesis' in window)){ toast('Text-to-speech not available'); onend&&onend(); return; }
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); const v=this.pick(); if(v){u.voice=v; u.lang=v.lang;} else u.lang=S.settings.lang;
+    u.rate=S.settings.rate; u.onend=()=>onend&&onend(); u.onerror=()=>onend&&onend();
+    speechSynthesis.speak(u);
+  }
+};
+if('speechSynthesis' in window){ TTS.refresh(); speechSynthesis.onvoiceschanged=()=>TTS.refresh(); }
+
+// ---------- Speech recognition ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const normWords = s => s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
+function lcsMatch(target, spoken){
+  const n=target.length, m=spoken.length, dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j] = target[i]===spoken[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const hit=new Array(n).fill(false); let i=0,j=0;
+  while(i<n&&j<m){ if(target[i]===spoken[j]){hit[i]=true;i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
+  return hit;
+}
+function listenOnce(){
+  return new Promise((resolve,reject)=>{
+    if(!SR) return reject(new Error('unsupported'));
+    const r=new SR(); r.lang=S.settings.lang; r.interimResults=false; r.maxAlternatives=4; r.continuous=false;
+    let done=false;
+    r.onresult=e=>{ done=true; const alts=[...e.results[0]].map(a=>a.transcript); resolve(alts); };
+    r.onerror=e=>{ if(!done){ done=true; reject(new Error(e.error||'error')); } };
+    r.onend=()=>{ if(!done){ done=true; resolve([]); } };
+    try{ r.start(); }catch(e){ reject(e); }
+  });
+}
+
+// ---------- Router & shell ----------
+const app=$('#app'), hdr=$('#hdr');
+function setHeader(title, sub='', back=null){
+  hdr.innerHTML = (back?`<button class="back" aria-label="Back" onclick="location.hash='${back}'">‹</button>`:'')+
+    `<div class="grow" style="min-width:0"><h1>${esc(title)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>`;
+}
+function setNav(v){ $$('#nav a').forEach(a=>a.classList.toggle('on', a.dataset.v===v)); }
+window.addEventListener('hashchange', route);
+function route(){
+  Studio.stop(true);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const h=(location.hash||'#home').slice(1); const [v,arg]=h.split('/');
+  window.scrollTo(0,0);
+  if(v==='lessons') return viewLessons();
+  if(v==='lesson') return viewLesson(+arg);
+  if(v==='studio') return viewStudio(arg||'free');
+  if(v==='report') return viewReport();
+  if(v==='progress') return viewProgress();
+  if(v==='settings') return viewSettings();
+  if(v==='warmup') return viewWarmup();
+  return viewHome();
+}
+
+// ---------- Views ----------
+function viewHome(){
+  setNav('home'); setHeader('LetSpeakUp', 'Your personal English speaking coach');
+  const d=dayNumber(), w=weekNumber(), nl=nextLesson(), doneN=Object.values(S.done).filter(Boolean).length;
+  const r = S.routine[today()] || [false,false,false,false];
+  const items=["Warm-up: read one paragraph aloud slowly (2 min)","Shadowing: repeat a short English clip (5 min)","Lesson work: phrases + drill (6 min)","Record one practice in the Studio (2 min)"];
+  app.innerHTML = `
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat"><b>${d>28?'✓':d}</b><span>${d>28?'Course done':'Day of 28'}</span></div>
+    <div class="stat"><b>${streak()}🔥</b><span>Day streak</span></div>
+    <div class="stat"><b>${doneN}/13</b><span>Lessons</span></div>
+  </div>
+  <div class="card">
+    <div class="muted small">Week ${w} · Today's lesson</div>
+    <h2 style="margin-top:4px">Lesson ${nl.id}: ${esc(nl.title)}</h2>
+    <p class="muted" style="margin:4px 0 12px">${esc(nl.goal)}</p>
+    <div class="row"><a class="btn grow" href="#lesson/${nl.id}">Open lesson</a><a class="btn ghost" href="#studio/${nl.id}">🎥 Studio</a></div>
+  </div>
+  <div class="card">
+    <h2>Daily 15-minute routine</h2>
+    ${items.map((t,i)=>`<label class="check"><input type="checkbox" data-r="${i}" ${r[i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+  </div>
+  <div class="grid2">
+    <a class="card" href="#warmup" style="text-decoration:none;color:inherit;margin:0"><div style="font-size:28px">🗣️</div><b>Phrase warm-up</b><div class="muted small">5 random phrases. Listen, repeat, get a score.</div></a>
+    <a class="card" href="#studio/bench" style="text-decoration:none;color:inherit;margin:0"><div style="font-size:28px">🎯</div><b>Benchmark</b><div class="muted small">Record on Day 1 and Day 28. Compare.</div></a>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:18px">Camera and voice are analysed on your phone only. Nothing is uploaded, except speech-to-text, which Chrome sends to Google.</p>`;
+  $$('input[data-r]').forEach(cb=>cb.onchange=()=>{ const a=S.routine[today()]||[false,false,false,false]; a[+cb.dataset.r]=cb.checked; S.routine={[today()]:a}; markDay(); save(); });
+}
+
+function viewLessons(){
+  setNav('lessons'); setHeader('Lessons', '13 lessons · 4 weeks');
+  let html='';
+  for(const w of [1,2,3,4]){
+    html+=`<h3 style="margin:16px 4px 8px;color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.05em">Week ${w}</h3>`;
+    for(const id of PLAN[w]){ const l=lessonById(id); const best=bestScore(id);
+      html+=`<a class="card lesson-item" href="#lesson/${id}"><div class="lesson-num ${S.done[id]?'done':''}">${S.done[id]?'✓':id}</div><div class="grow"><b>${esc(l.title)}</b><div class="muted small">${l.min} min ${best!=null?` · Best Studio score <span class="tag ${tagCls(best)}">${best}</span>`:''}</div></div><span class="muted">›</span></a>`; }
+  }
+  app.innerHTML=html;
+}
+function bestScore(id){ const s=S.sessions.filter(x=>x.lesson==id); return s.length?Math.max(...s.map(x=>x.score)):null; }
+const tagCls = v => v>=80?'good':v>=50?'ok':'bad';
+
+function phraseRows(list, keyPrefix){
+  return list.map(([sit,say],i)=>{ const k=keyPrefix+'-'+i; const b=S.phraseBest[k];
+    return `<div class="phrase" data-k="${k}" data-say="${esc(say)}">
+      <button class="icon-btn" data-act="play" aria-label="Listen">🔊</button>
+      <div class="grow"><div class="sit">${esc(sit)}</div><div class="say">${esc(say)}</div><div class="res">${b!=null?`<span class="tag ${tagCls(b)}">Best ${b}%</span>`:''}</div></div>
+      <button class="icon-btn rec" data-act="rec" aria-label="Say it">🎤</button></div>`; }).join('');
+}
+function bindPhrases(root){
+  $$('.phrase', root).forEach(row=>{
+    const say=row.dataset.say, key=row.dataset.k;
+    $('[data-act=play]',row).onclick=()=>TTS.speak(say);
+    const recBtn=$('[data-act=rec]',row);
+    recBtn.onclick=async()=>{
+      if(!SR){ toast('Speech recognition not supported. Use Chrome.'); return; }
+      try{ speechSynthesis.cancel(); }catch(e){}
+      recBtn.classList.add('listening'); $('.res',row).innerHTML='<span class="muted">Listening… say the phrase</span>';
+      try{
+        const alts=await listenOnce();
+        recBtn.classList.remove('listening');
+        if(!alts.length){ $('.res',row).innerHTML='<span class="muted">Didn\'t hear anything. Try again, a bit louder.</span>'; return; }
+        const tw=normWords(say); let best=null;
+        for(const a of alts){ const hit=lcsMatch(tw, normWords(a)); const sc=Math.round(100*hit.filter(Boolean).length/tw.length); if(!best||sc>best.sc) best={sc,hit,a}; }
+        const origWords=say.split(/\s+/);
+        // map tokens: original words → normalized tokens (approximate 1:1 when cleaned)
+        let ti=0; const shown=origWords.map(w=>{ const n=normWords(w); if(!n.length) return esc(w); const ok=n.every(()=>best.hit[ti++]); return `<span class="${ok?'hit':'miss'}">${esc(w)}</span>`; }).join(' ');
+        if(S.phraseBest[key]==null || best.sc>S.phraseBest[key]) S.phraseBest[key]=best.sc;
+        markDay(); save();
+        const msg = best.sc>=90?'Excellent! Clear and complete.':best.sc>=70?'Good. Repeat the red words slowly.':'Try again slower. Finish every final sound.';
+        $('.res',row).innerHTML=`<span class="tag ${tagCls(best.sc)}">${best.sc}%</span> ${msg}<div class="small" style="margin-top:4px">${shown}</div><div class="small muted">Heard: “${esc(best.a)}”</div>`;
+      }catch(err){
+        recBtn.classList.remove('listening');
+        const m=String(err.message||err);
+        $('.res',row).innerHTML=`<span class="muted">${m==='not-allowed'?'Microphone permission blocked. Allow it in Chrome settings.':m==='network'?'Speech-to-text needs internet.':'Could not listen ('+esc(m)+'). Try again.'}</span>`;
+      }
+    };
+  });
+}
+
+function viewLesson(id){
+  const l=lessonById(id); if(!l||id==='free') return viewLessons();
+  setNav('lessons'); setHeader(`Lesson ${l.id}: ${l.title}`, `Week ${l.week} · ${l.min} min`, '#lessons');
+  const ch=S.checks[id]||[];
+  app.innerHTML=`
+  <div class="card"><div class="goal"><b>Goal:</b> ${esc(l.goal)}</div><div class="bm" style="margin-top:10px"><b>Ringkasan (BM):</b> ${esc(l.bm)}</div></div>
+  <div class="card"><h2>Key ideas</h2><ul class="clean">${l.ideas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="card"><h2>Phrases to say aloud</h2><p class="muted small" style="margin-top:0">Tap 🔊 to listen. Tap 🎤 and say it. You get a clarity score.</p>${phraseRows(l.phrases, 'L'+id)}</div>
+  <div class="card"><h2>${esc(l.model.title)}</h2><blockquote>${esc(l.model.text)}</blockquote><button class="btn ghost" id="playModel">🔊 Listen to the model</button></div>
+  <div class="card"><h2>${esc(l.tips.title)}</h2><ul class="clean">${l.tips.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="card"><h2>Practice drill</h2><ol class="clean" style="padding-left:22px">${l.drill.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <a class="btn big" href="#studio/${id}">🎥 Open Practice Studio</a></div>
+  <div class="card"><h2>Self-check</h2>${l.checks.map((c,i)=>`<label class="check"><input type="checkbox" data-c="${i}" ${ch[i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}
+    <label class="check" style="margin-top:8px;border-top:1px solid var(--line);padding-top:12px"><input type="checkbox" id="doneCb" ${S.done[id]?'checked':''}><b>Mark this lesson as completed</b></label></div>
+  <div class="row" style="margin-bottom:12px">${id>1?`<a class="btn ghost grow" href="#lesson/${id-1}">‹ Lesson ${id-1}</a>`:''}${id<13?`<a class="btn ghost grow" href="#lesson/${id+1}">Lesson ${id+1} ›</a>`:''}</div>`;
+  bindPhrases(app);
+  $('#playModel').onclick=()=>TTS.speak(l.model.text.replace(/\s*\/\/?\s*/g,', '));
+  $$('input[data-c]').forEach(cb=>cb.onchange=()=>{ const a=S.checks[id]||[]; a[+cb.dataset.c]=cb.checked; S.checks[id]=a; markDay(); save(); });
+  $('#doneCb').onchange=e=>{ S.done[id]=e.target.checked; markDay(); save(); if(e.target.checked) toast('Lesson '+id+' completed. Well done!'); };
+}
+
+function viewWarmup(){
+  setNav('home'); setHeader('Phrase warm-up','Listen · repeat · score','#home');
+  const all=[]; LESSONS.forEach(l=>l.phrases.forEach((p,i)=>all.push({p, k:'L'+l.id+'-'+i, l:l.id})));
+  const pick=[]; const pool=[...all]; while(pick.length<5&&pool.length){ pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+  app.innerHTML=`<div class="card"><h2>5 phrases for today</h2><p class="muted small" style="margin-top:0">Listen first, then say each phrase 3 times. Score 90% or more to pass.</p>
+    ${pick.map(x=>{ const [sit,say]=x.p; const b=S.phraseBest[x.k]; return `<div class="phrase" data-k="${x.k}" data-say="${esc(say)}"><button class="icon-btn" data-act="play">🔊</button><div class="grow"><div class="sit">Lesson ${x.l} · ${esc(sit)}</div><div class="say">${esc(say)}</div><div class="res">${b!=null?`<span class="tag ${tagCls(b)}">Best ${b}%</span>`:''}</div></div><button class="icon-btn rec" data-act="rec">🎤</button></div>`; }).join('')}
+  </div><button class="btn big ghost" onclick="location.reload()">🔄 New set</button>`;
+  bindPhrases(app);
+}
+
+// ---------- Studio ----------
+let lastReport=null;
+function viewStudio(arg){
+  const l=lessonById(arg); if(!l) return viewHome();
+  const st=l.studio, isLesson=typeof l.id==='number';
+  setNav('studio'); setHeader(isLesson?`Studio · Lesson ${l.id}`:l.title, isLesson?l.title:'Practice Studio', isLesson?'#lesson/'+l.id:'#home');
+  let pi=Math.floor(Math.random()*st.prompts.length), pa=st.partner?Math.floor(Math.random()*st.partner.length):0;
+  const targetChips = st.focus.map(f=>`<span class="tag">${FOCUS_LABEL[f]||f}</span>`).join('')+`<span class="tag">⏱ ${st.minSec}–${st.maxSec}s</span>`;
+  app.innerHTML=`
+  <div class="card" style="padding:12px 14px">
+    ${isLesson?'':`<div class="row wrap" style="gap:6px;margin-bottom:6px">${['free','bench'].map(x=>`<a class="tag ${x===arg?'good':''}" href="#studio/${x}" style="text-decoration:none;padding:6px 10px">${x==='free'?'Free practice':'Benchmark'}</a>`).join('')}<a class="tag" href="#lessons" style="text-decoration:none;padding:6px 10px">Lesson studios ›</a></div>`}
+    <div class="prompt" id="prompt"></div>
+    ${st.partner?`<button class="btn ghost" id="playPartner" style="width:100%">🔊 Play the other person</button><div class="small muted" id="partnerText" style="margin-top:6px"></div>`:''}
+    ${st.script&&isLesson?`<div class="script">${esc(l.model.text)}</div>`:''}
+    <div class="targets">${targetChips}</div>
+    ${st.prompts.length>1||st.partner?`<button class="btn ghost" id="shuffle" style="padding:6px 12px;min-height:36px;font-size:14px">🔀 Another scenario</button>`:''}
+  </div>
+  <div class="stage" id="stage">
+    <video id="vid" playsinline muted></video>
+    <div class="nocam" id="nocam">${S.settings.camera?'Press Start. Allow camera and microphone.<br><br>Prop your phone at eye level, about an arm\'s length away.':'Camera is off (Settings). Voice feedback only.'}</div>
+    <div class="hud hide" id="hud">
+      <div class="toprow">
+        <span class="chip" id="hTime">0:00</span>
+        <span class="chip">Pace <span id="hPace">–</span></span>
+        <span class="chip"><span class="vol"><i id="hVol"></i></span></span>
+      </div>
+      <div>
+        <div class="toprow" style="margin-bottom:8px">
+          <span class="chip" id="cSmile"><span class="dot" id="hSmile"></span>Smile</span>
+          <span class="chip" id="cEye"><span class="dot" id="hEye"></span>Eyes</span>
+          <span class="chip" id="cSteady"><span class="dot" id="hSteady"></span>Steady</span>
+          <span class="chip">End tone <span id="hTone">–</span></span>
+        </div>
+        <div class="live-tx" id="hTx"></div>
+      </div>
+    </div>
+    <div class="countdown hide" id="cd"><b id="cdN">3</b><div>Look at the camera lens.<br>Stay quiet for a moment.</div></div>
+  </div>
+  <div class="notice hide" id="studioNotice"></div>
+  <div class="row"><button class="btn big" id="startBtn">● Start</button></div>
+  <p class="muted small" style="text-align:center">Tip: the green dots are live hints. Your full feedback comes after you press Stop.</p>`;
+  const renderPrompt=()=>{
+    $('#prompt').innerHTML='<b>Task:</b> '+esc(st.prompts[pi]);
+    if(st.partner) $('#partnerText').textContent='They say: “'+st.partner[pa]+'”';
+  };
+  renderPrompt();
+  if($('#shuffle')) $('#shuffle').onclick=()=>{ if(st.partner) pa=(pa+1)%st.partner.length; else pi=(pi+1)%st.prompts.length; renderPrompt(); };
+  if($('#playPartner')) $('#playPartner').onclick=()=>TTS.speak(st.partner[pa]);
+  const btn=$('#startBtn');
+  btn.onclick=async()=>{
+    if(Studio.state==='idle'){
+      btn.disabled=true;
+      const ok=await Studio.start({lesson:l, prompt:st.prompts[pi], partner:st.partner?st.partner[pa]:null});
+      btn.disabled=false;
+      if(ok){ btn.textContent='■ Stop'; btn.classList.add('warn'); }
+    }else if(Studio.state==='running'){
+      btn.disabled=true; btn.textContent='Analysing…';
+      const rep=await Studio.finish();
+      btn.disabled=false;
+      if(rep){ lastReport=rep; location.hash='#report'; }
+    }else if(Studio.state==='countdown'){
+      Studio.stop(); btn.textContent='● Start'; btn.classList.remove('warn');
+    }
+  };
+  if(S.settings.camera) Face.preload();
+}
+const FOCUS_LABEL={pace:'🏃 Pace',pauses:'⏸ Pauses',tone:'↘ End tone',fillers:'🚫 Fillers',variety:'🎵 Voice variety',volume:'🔊 Volume',smile:'🙂 Smile',eye:'👀 Eye contact',steady:'🧍 Steady head',content:'📝 Key phrases',duration:'⏱ Length'};
+
+// ---------- Face tracking (MediaPipe, on-device) ----------
+const Face = {
+  lm:null, loading:null, failed:false,
+  preload(){
+    if(this.lm||this.loading||this.failed) return this.loading;
+    const V='0.10.14';
+    this.loading=(async()=>{
+      try{
+        const vision=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/vision_bundle.mjs`);
+        const files=await vision.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/wasm`);
+        const opts=(delegate)=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate},
+          outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,runningMode:'VIDEO',numFaces:1});
+        try{ this.lm=await vision.FaceLandmarker.createFromOptions(files,opts('GPU')); }
+        catch(e){ this.lm=await vision.FaceLandmarker.createFromOptions(files,opts('CPU')); }
+      }catch(e){ console.warn('Face tracker failed',e); this.failed=true; }
+      this.loading=null; return this.lm;
+    })();
+    return this.loading;
+  },
+  read(video, ts){
+    if(!this.lm) return null;
+    let r; try{ r=this.lm.detectForVideo(video, ts); }catch(e){ return null; }
+    if(!r||!r.faceLandmarks||!r.faceLandmarks.length) return {present:false};
+    const bs={}; (r.faceBlendshapes?.[0]?.categories||[]).forEach(c=>bs[c.categoryName]=c.score);
+    let yaw=0,pitch=0;
+    const m=r.facialTransformationMatrixes?.[0]?.data;
+    if(m){ // column-major 4x4
+      const R20=m[2], R21=m[6], R22=m[10];
+      yaw=Math.asin(clamp(-R20,-1,1))*180/Math.PI; pitch=Math.atan2(R21,R22)*180/Math.PI;
+    }
+    const nose=r.faceLandmarks[0][1];
+    return {present:true,
+      smile:((bs.mouthSmileLeft||0)+(bs.mouthSmileRight||0))/2,
+      lookDown:((bs.eyeLookDownLeft||0)+(bs.eyeLookDownRight||0))/2,
+      lookUp:((bs.eyeLookUpLeft||0)+(bs.eyeLookUpRight||0))/2,
+      lookSide:Math.max((bs.eyeLookOutLeft||0)+(bs.eyeLookInRight||0),(bs.eyeLookInLeft||0)+(bs.eyeLookOutRight||0))/2,
+      yaw,pitch,nx:nose.x,ny:nose.y};
+  }
+};
+
+// ---------- Audio analysis ----------
+function detectPitch(buf, sr){
+  // normalised autocorrelation on 2x decimated signal, 75–400 Hz
+  const N=buf.length>>1, x=new Float32Array(N);
+  for(let i=0;i<N;i++) x[i]=buf[2*i];
+  const fs=sr/2, minLag=Math.floor(fs/400), maxLag=Math.min(N-1,Math.floor(fs/75));
+  let e0=0; for(let i=0;i<N;i++) e0+=x[i]*x[i];
+  if(e0<1e-4) return 0;
+  let best=0,bestLag=0; const r=new Float32Array(maxLag+1);
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let s=0,e1=0; const L=N-lag;
+    for(let i=0;i<L;i++){ s+=x[i]*x[i+lag]; e1+=x[i+lag]*x[i+lag]; }
+    const v=s/Math.sqrt(e0*e1+1e-9); r[lag]=v; if(v>best){best=v;bestLag=lag;}
+  }
+  if(best<0.55) return 0;
+  // prefer the shortest lag close to the best (avoid octave errors)
+  for(let lag=minLag;lag<bestLag;lag++){ if(r[lag]>best*0.9 && r[lag]>=r[lag-1] && r[lag]>=r[lag+1]){ bestLag=lag; break; } }
+  return fs/bestLag;
+}
+const FILLER_RE=/\b(um+|umm+|uh+|uhm|erm+|er|ah+|hmm+|mm+)\b/gi;
+const HABIT_RE=/\b(actually|basically|you know|like i said|so so)\b/gi;
+
+// ---------- Studio engine ----------
+const Studio = {
+  state:'idle', stream:null, ac:null, an:null, rec:null, chunks:[], raf:0, srObj:null, srFatal:false,
+  async start(ctx){
+    this.ctx=ctx; this.state='starting'; this.srFatal=false;
+    const useCam=S.settings.camera;
+    try{
+      this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},
+        video:useCam?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false});
+    }catch(e){
+      if(useCam){ try{ this.stream=await navigator.mediaDevices.getUserMedia({audio:true}); notice('Camera not available, so voice-only feedback this time.'); }catch(e2){ this.stream=null; } }
+      if(!this.stream){ this.state='idle'; notice('Microphone permission is needed. In Chrome: ⋮ → Settings → Site settings → allow Microphone and Camera.'); return false; }
+    }
+    const hasVideo=this.stream.getVideoTracks().length>0;
+    const vid=$('#vid');
+    if(hasVideo){ vid.srcObject=this.stream; try{ await vid.play(); }catch(e){} $('#nocam').classList.add('hide'); }
+    else { $('#nocam').innerHTML='🎙️ Voice-only mode'; }
+    this.hasVideo=hasVideo;
+    if(hasVideo && !Face.lm && !Face.failed){ $('#nocam').classList.add('hide'); notice('Loading face tracker… (first time needs internet)'); await Face.preload(); notice(Face.lm?'':'Face tracker could not load. Voice feedback still works.'); }
+    // audio graph
+    this.ac=new (window.AudioContext||window.webkitAudioContext)();
+    const src=this.ac.createMediaStreamSource(this.stream);
+    this.an=this.ac.createAnalyser(); this.an.fftSize=2048; src.connect(this.an);
+    this.buf=new Float32Array(this.an.fftSize);
+    // recorder
+    this.chunks=[];
+    try{
+      const types=hasVideo?['video/webm;codecs=vp8,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+      const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+      this.rec=new MediaRecorder(this.stream, mt?{mimeType:mt, videoBitsPerSecond:900000}:undefined);
+      this.rec.ondataavailable=e=>{ if(e.data&&e.data.size) this.chunks.push(e.data); };
+    }catch(e){ this.rec=null; }
+    // metrics
+    this.M={calib:{rms:[],face:[]}, t0:0, thr:0.015, frames:0, voicedT:0, lastVoice:-9, inSpeech:false, speechStarted:false, silenceStart:null,
+      pauses:[], segPitch:[], pending:null, tones:[], pitchAll:[], syl:[], es:-90, peak:-90, valley:-90, rising:false, lastSyl:-9,
+      volVoiced:[], face:{n:0,present:0,smile:0,eye:0,steady:0,prev:null,hist:[]}, base:null, finals:[], interim:'', lastT:0, frameIdx:0, lastFace:0};
+    $('#hud').classList.remove('hide');
+    this.state='countdown';
+    $('#cd').classList.remove('hide');
+    const startedAt=performance.now();
+    const loop=(now)=>{ this.raf=requestAnimationFrame(loop); this.tick(now); };
+    this.calibStart=startedAt; this.raf=requestAnimationFrame(loop);
+    for(let n=3;n>=1;n--){ if(this.state!=='countdown') return false; $('#cdN').textContent=n; await sleep(1000); }
+    if(this.state!=='countdown') return false;
+    this.beginRun();
+    return true;
+  },
+  beginRun(){
+    const M=this.M;
+    // calibrate noise floor & face baseline
+    const rs=M.calib.rms.sort((a,b)=>a-b); const amb=rs.length?rs[Math.floor(rs.length*0.6)]:0.005;
+    M.thr=Math.max(0.012, amb*2.8); M.thrDb=20*Math.log10(M.thr);
+    const fs=M.calib.face.filter(f=>f.present);
+    if(fs.length>=3){ const avg=k=>fs.reduce((a,f)=>a+f[k],0)/fs.length; M.base={yaw:avg('yaw'),pitch:avg('pitch'),lookDown:avg('lookDown'),lookSide:avg('lookSide'),lookUp:avg('lookUp')}; }
+    $('#cd').classList.add('hide');
+    this.state='running'; M.t0=performance.now(); M.lastT=0;
+    if(this.rec){ try{ this.rec.start(1000); }catch(e){ this.rec=null; } }
+    this.startSR();
+  },
+  startSR(){
+    if(!SR||!S.settings.transcript){ $('#hTx').textContent=SR?'(Live transcript off in Settings)':'(Speech-to-text not supported in this browser)'; return; }
+    const r=new SR(); r.lang=S.settings.lang; r.continuous=true; r.interimResults=true;
+    r.onresult=e=>{ let interim=''; for(let i=e.resultIndex;i<e.results.length;i++){ const res=e.results[i]; if(res.isFinal) this.M.finals.push(res[0].transcript.trim()); else interim+=res[0].transcript; }
+      this.M.interim=interim; const all=(this.M.finals.join(' ')+' '+interim).trim(); $('#hTx').textContent=all.split(' ').slice(-14).join(' '); };
+    r.onerror=e=>{ if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){ this.srFatal=true; $('#hTx').textContent='(Live transcript unavailable on this phone while recording. Voice measures still work.)'; } };
+    r.onend=()=>{ if(this.state==='running'&&!this.srFatal){ setTimeout(()=>{ if(this.state==='running'){ try{ r.start(); }catch(e){} } },200); } };
+    try{ r.start(); this.srObj=r; }catch(e){ this.srObj=null; }
+  },
+  tick(now){
+    const M=this.M; if(!M) return;
+    // ---- face ----
+    let f=null;
+    if(this.hasVideo&&Face.lm&&now-M.lastFace>90){ const v=$('#vid'); if(v&&v.readyState>=2){ f=Face.read(v, now); M.lastFace=now; } }
+    if(this.state==='countdown'){
+      this.an.getFloatTimeDomainData(this.buf); let s=0; for(let i=0;i<this.buf.length;i++) s+=this.buf[i]*this.buf[i];
+      M.calib.rms.push(Math.sqrt(s/this.buf.length)); if(f) M.calib.face.push(f); return;
+    }
+    if(this.state!=='running') return;
+    const t=(now-M.t0)/1000, dt=Math.min(0.1,t-M.lastT); M.lastT=t; M.frameIdx++;
+    // ---- audio ----
+    this.an.getFloatTimeDomainData(this.buf);
+    let s=0; for(let i=0;i<this.buf.length;i++) s+=this.buf[i]*this.buf[i];
+    const rms=Math.sqrt(s/this.buf.length), db=20*Math.log10(rms+1e-9);
+    const voicedRaw=rms>M.thr;
+    if(voicedRaw){
+      M.lastVoice=t; M.volVoiced.push(db);
+      if(!M.inSpeech){
+        if(M.speechStarted&&M.silenceStart!=null){ const p=t-M.silenceStart; if(p>=0.3) M.pauses.push(p); }
+        M.inSpeech=true; M.speechStarted=true; M.segPitch=[]; M.pending=null;
+      }
+      if(M.frameIdx%2===0){ const f0=detectPitch(this.buf,this.ac.sampleRate); if(f0>0){ const st=12*Math.log2(f0/100); M.segPitch.push([t,st]); M.pitchAll.push(st); } }
+    }
+    if(t-M.lastVoice<0.12) M.voicedT+=dt;
+    if(M.inSpeech && t-M.lastVoice>0.25){ M.inSpeech=false; M.silenceStart=M.lastVoice; M.pending={pts:M.segPitch, end:M.lastVoice}; }
+    if(!M.inSpeech && M.pending && t-M.silenceStart>=0.45){ const tone=evalTone(M.pending); if(tone) { M.tones.push(tone); $('#hTone').textContent=tone==='fall'?'↘ good':tone==='rise'?'↗ rising':'→ flat'; } M.pending=null; }
+    // syllable nuclei from smoothed energy
+    M.es=M.es*0.55+db*0.45;
+    if(M.rising){ if(M.es>M.peak) M.peak=M.es; else if(M.peak-M.es>2.5){ if(M.peak>M.thrDb+3 && M.peak-M.valley>3 && t-M.lastSyl>0.09){ M.syl.push(t); M.lastSyl=t; } M.rising=false; M.valley=M.es; } }
+    else { if(M.es<M.valley) M.valley=M.es; else if(M.es-M.valley>2.5){ M.rising=true; M.peak=M.es; } }
+    // ---- face metrics ----
+    if(f){
+      const F=M.face; F.n++;
+      if(f.present){
+        F.present++;
+        const smiling=f.smile>0.3; if(smiling) F.smile++;
+        const b=M.base||{yaw:0,pitch:0,lookDown:0.15,lookSide:0.1,lookUp:0.05};
+        const eye=Math.abs(f.yaw-b.yaw)<13 && Math.abs(f.pitch-b.pitch)<12 && (f.lookDown-b.lookDown)<0.28 && (f.lookSide-b.lookSide)<0.3 && (f.lookUp-b.lookUp)<0.3;
+        if(eye) F.eye++;
+        F.hist.push([t,f.nx,f.ny]); while(F.hist.length&&t-F.hist[0][0]>0.6) F.hist.shift();
+        const h0=F.hist[0]; const mv=Math.hypot(f.nx-h0[1], f.ny-h0[2]); const steady=mv<0.035; if(steady) F.steady++;
+        setDot('#hSmile',smiling?'on':''); setDot('#hEye',eye?'on':'off'); setDot('#hSteady',steady?'on':'warn');
+      }else{ setDot('#hSmile',''); setDot('#hEye','off'); setDot('#hSteady',''); }
+    }
+    // ---- HUD (throttled) ----
+    if(M.frameIdx%6===0){
+      $('#hTime').textContent=fmtTime(t);
+      $('#hVol').style.width=clamp((db+60)/50*100,0,100)+'%';
+      if(t>4){ const w=6, n=M.syl.filter(x=>x>t-w).length, sp=t-M.lastVoice<2.5?n/w:null;
+        $('#hPace').textContent= sp==null?'–': sp<1.9?'Slow': sp>4.0?'Fast!':'Good'; }
+    }
+    if(!this.hasVideo){ $('#cSmile').classList.add('hide'); $('#cEye').classList.add('hide'); $('#cSteady').classList.add('hide'); }
+    const st=this.ctx.lesson.studio; if(t>st.maxSec+30){ /* auto-stop safety */ $('#startBtn').click(); }
+  },
+  async finish(){
+    if(this.state!=='running') return null;
+    this.state='stopping';
+    const M=this.M, dur=(performance.now()-M.t0)/1000;
+    if(M.pending){ const tone=evalTone(M.pending); if(tone) M.tones.push(tone); }
+    try{ this.srObj&&this.srObj.stop(); }catch(e){}
+    await sleep(700); // allow final speech results
+    let blob=null;
+    if(this.rec&&this.rec.state!=='inactive'){ blob=await new Promise(res=>{ this.rec.onstop=()=>res(new Blob(this.chunks,{type:this.rec.mimeType||'video/webm'})); try{ this.rec.stop(); }catch(e){ res(null); } }); }
+    const transcript=(M.finals.join(' ')+' '+(M.interim||'')).replace(/\s+/g,' ').trim();
+    const rep=buildReport(this.ctx, M, dur, transcript, this.hasVideo&&!!Face.lm, !!SR&&S.settings.transcript&&!this.srFatal);
+    rep.blob=blob;
+    this.stop(true);
+    return rep;
+  },
+  stop(silent){
+    cancelAnimationFrame(this.raf);
+    try{ this.srObj&&this.srObj.abort(); }catch(e){}
+    this.srObj=null;
+    try{ if(this.rec&&this.rec.state!=='inactive') this.rec.stop(); }catch(e){}
+    if(this.stream) this.stream.getTracks().forEach(t=>t.stop());
+    try{ this.ac&&this.ac.close(); }catch(e){}
+    this.stream=null; this.ac=null; this.rec=null;
+    if(this.state!=='idle'&&!silent){ $('#hud')&&$('#hud').classList.add('hide'); $('#cd')&&$('#cd').classList.add('hide'); }
+    this.state='idle';
+  }
+};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function setDot(sel,cls){ const d=$(sel); if(d) d.className='dot '+(cls||''); }
+function notice(msg){ const n=$('#studioNotice'); if(!n) return; n.textContent=msg; n.classList.toggle('hide',!msg); }
+function evalTone(p){
+  const pts=p.pts.filter(x=>x[0]>=p.end-0.6); if(pts.length<5) return null;
+  const n=pts.length, mx=pts.reduce((a,x)=>a+x[0],0)/n, my=pts.reduce((a,x)=>a+x[1],0)/n;
+  let num=0,den=0; for(const [x,y] of pts){ num+=(x-mx)*(y-my); den+=(x-mx)**2; }
+  const slope=den?num/den:0, span=pts[n-1][0]-pts[0][0], change=slope*span;
+  return change>1.8?'rise':change<-1.2?'fall':'level';
+}
+
+// ---------- Report ----------
+function scoreRange(v, lo, hi, soft){ if(v>=lo&&v<=hi) return 100; const d=v<lo?lo-v:v-hi; return clamp(Math.round(100-d/soft*100),0,100); }
+function buildReport(ctx, M, dur, transcript, faceOk, txOk){
+  const L=ctx.lesson, st=L.studio, focus=new Set(st.focus), items=[];
+  const words=transcript?normWords(transcript):[];
+  const add=(key,ico,label,value,score,tip)=>items.push({key,ico,label,value,score,tip,focus:focus.has(key)});
+  // duration
+  add('duration','⏱','Length',`${Math.round(dur)} s (target ${st.minSec}–${st.maxSec} s)`, scoreRange(dur,st.minSec,st.maxSec,Math.max(10,st.maxSec*0.5)),
+    dur<st.minSec?'Too short. Add one more sentence or an example.':dur>st.maxSec?'Too long. Cut one idea; keep only the main point.':'Good length.');
+  const speakRatio=M.voicedT/Math.max(1,dur);
+  if(M.voicedT<2){
+    return {ctx, dur, items:[], score:0, transcript, empty:true, faceOk, txOk};
+  }
+  // pace
+  const wpm = words.length>=8 ? words.length/(dur/60) : null;
+  const sylRate = M.syl.length/dur;
+  if(wpm!=null) add('pace','🏃','Pace',`${Math.round(wpm)} words/min (target 110–150)`, scoreRange(wpm,110,150,50),
+      wpm>150?'Too fast. Slow down and pause at every full stop.':wpm<110?'A bit slow. Prepare your sentences so they flow.':'Good, calm speed.');
+  else add('pace','🏃','Pace (estimated)',`${sylRate.toFixed(1)} syllables/sec (target 2.2–3.8)`, scoreRange(sylRate,2.2,3.8,1.5),
+      sylRate>3.8?'Too fast. Slow down and pause at every full stop.':sylRate<2.2?'Slow or many long gaps. Prepare your sentences.':'Good, calm speed.');
+  // pauses
+  const pm=M.pauses.length/(dur/60), longP=M.pauses.filter(p=>p>2.5).length;
+  const pScore=clamp(scoreRange(pm,6,24,8)-longP*12,0,100);
+  add('pauses','⏸','Pauses',`${M.pauses.length} pauses (${pm.toFixed(0)}/min), ${longP} long (>2.5 s)`, pScore,
+    pm<6?'Add short pauses (1 second) between ideas. Silence sounds confident.':longP?'Some long gaps. Prepare your next sentence before speaking.':'Good use of pauses.');
+  // fillers
+  const fillers=(transcript.match(FILLER_RE)||[]).length, habits=(transcript.match(HABIT_RE)||[]).length;
+  if(txOk&&words.length){
+    const fpm=(fillers+habits)/(dur/60);
+    add('fillers','🚫','Fillers',`${fillers} fillers, ${habits} habit words (${fpm.toFixed(1)}/min)`, fpm<=2?100:fpm<=5?70:fpm<=8?45:20,
+      fpm<=2?'Clean speech.':'Replace "erm/actually/basically" with a silent pause. Note: speech-to-text often hides "erm", so also listen to your replay.');
+  }
+  // end tone
+  const fall=M.tones.filter(x=>x==='fall').length, rise=M.tones.filter(x=>x==='rise').length, lev=M.tones.filter(x=>x==='level').length, tn=M.tones.length;
+  if(tn>=2){ const good=Math.round(100*(fall+lev*0.6)/tn);
+    add('tone','↘','Sentence endings',`${fall} falling ↘, ${lev} flat →, ${rise} rising ↗`, clamp(good+10,0,100),
+      rise>fall?'Many sentences go UP at the end, like questions. Let your voice drop at the full stop.':'Good. Your statements end with a downward tone.'); }
+  else add('tone','↘','Sentence endings','Not enough clear sentence ends detected', null, 'Pause briefly after each sentence so the app can check your ending tone.');
+  // variety
+  if(M.pitchAll.length>30){ const a=M.pitchAll.slice().sort((x,y)=>x-y); const lo=a[Math.floor(a.length*.1)], hi=a[Math.floor(a.length*.9)], range=hi-lo;
+    add('variety','🎵','Voice variety',`${range.toFixed(1)} semitones range`, scoreRange(range,4,12,4),
+      range<4?'A bit monotone. Stress one key word in each sentence.':range>12?'Very up-and-down. Keep your voice calmer.':'Good, lively voice.'); }
+  // volume
+  if(M.volVoiced.length){ const v=M.volVoiced.slice().sort((x,y)=>x-y)[Math.floor(M.volVoiced.length/2)];
+    add('volume','🔊','Volume (guide)', v<-42?'Soft':v>-12?'Very loud':'Clear', v<-42?45:v>-12?60:100,
+      v<-42?'Speak as if to the back of the room, or move the phone closer.':v>-12?'Too close to the mic or shouting. Move back a little.':'Good volume.'); }
+  // face
+  const F=M.face;
+  if(faceOk&&F.n>5){
+    const pres=F.present/F.n;
+    if(pres<0.5) add('eye','👀','Face in view',`${Math.round(pres*100)}% of the time`, Math.round(pres*100),'Keep your face inside the frame, at eye level.');
+    else{
+      const sm=F.smile/F.present, ey=F.eye/F.present, sd=F.steady/F.present;
+      add('smile','🙂','Smile',`${Math.round(sm*100)}% of the time`, scoreRange(sm*100,20,70,25), sm<0.2?'Smile more, especially at the start and end.':'Warm expression.');
+      add('eye','👀','Eye contact',`${Math.round(ey*100)}% looking at the lens`, scoreRange(ey*100,65,100,45), ey<0.65?'Look at the camera lens (not the screen) for most sentences.':'Good eye contact.');
+      add('steady','🧍','Steady head',`${Math.round(sd*100)}% steady`, scoreRange(sd*100,70,100,40), sd<0.7?'Too much head movement. Keep still; move only for emphasis.':'Calm and steady.');
+    }
+  }
+  // content
+  let contentHits=[], avoidHits=[];
+  if(txOk&&words.length&&(st.include||st.avoid)){
+    const low=' '+transcript.toLowerCase().replace(/[’]/g,"'")+' ';
+    const has=p=>p==='?'?/\b(what|how|why|when|where|who|could|can|would|is|are|do|does)\b/.test(low): low.includes(' '+p+' ')||low.includes(' '+p)||low.includes(p+' ');
+    const groups=st.include||[];
+    contentHits=groups.map(g=>({g, ok:g.some(has)}));
+    avoidHits=(st.avoid||[]).filter(has);
+    const inc=groups.length?contentHits.filter(x=>x.ok).length/groups.length:1;
+    add('content','📝','Key phrases',`${contentHits.filter(x=>x.ok).length}/${groups.length} used${avoidHits.length?`, ${avoidHits.length} to avoid`:''}`, clamp(Math.round(inc*100)-avoidHits.length*15,0,100),
+      avoidHits.length?`Avoid: "${avoidHits.join('", "')}".`:inc<1?'Use the lesson phrases. See the checklist below.':'You used the key phrases.');
+  }
+  const scored=items.filter(i=>i.score!=null);
+  const fItems=scored.filter(i=>i.focus); const base=fItems.length?fItems:scored;
+  const score=base.length?Math.round(base.reduce((a,i)=>a+i.score,0)/base.length):0;
+  return {ctx, dur, items, score, transcript, contentHits, avoidHits, faceOk, txOk, speakRatio};
+}
+
+function viewReport(){
+  const R=lastReport; if(!R) { location.hash='#home'; return; }
+  const L=R.ctx.lesson, isLesson=typeof L.id==='number';
+  setNav('studio'); setHeader('Your feedback', isLesson?`Lesson ${L.id}: ${L.title}`:L.title, '#studio/'+L.id);
+  if(R.empty){
+    app.innerHTML=`<div class="card"><h2>We couldn't hear you</h2><p>Very little speech was detected. Check that the microphone is allowed, speak louder, and record again.</p><a class="btn big" href="#studio/${L.id}">Try again</a></div>`;
+    return;
+  }
+  // save session (once)
+  if(!R.saved){
+    R.saved=true;
+    const metrics={}; R.items.forEach(i=>metrics[i.key]={v:i.value,s:i.score});
+    const sess={id:Date.now(), date:new Date().toISOString(), lesson:L.id, score:R.score, dur:Math.round(R.dur), metrics};
+    S.sessions.push(sess); if(S.sessions.length>300) S.sessions=S.sessions.slice(-300);
+    if(L.id==='bench'){ S.bench.push(sess); if(R.blob) idbPut('bench-'+sess.id, R.blob).catch(()=>{}); }
+    markDay(); save(); R.sessId=sess.id;
+  }
+  const C=2*Math.PI*52, col=R.score>=80?'var(--good)':R.score>=50?'var(--ok)':'var(--bad)';
+  const ring=`<svg class="score-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e9edf3" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*R.score/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="800" fill="#1b2433">${R.score}</text></svg>`;
+  const focusFirst=[...R.items].sort((a,b)=>(b.focus-a.focus));
+  const best=R.items.filter(i=>i.score!=null&&i.score>=80).map(i=>i.label);
+  const worst=R.items.filter(i=>i.score!=null&&i.focus).sort((a,b)=>a.score-b.score)[0];
+  let tx=esc(R.transcript||'');
+  if(tx){ tx=tx.replace(FILLER_RE,m=>`<span class="f">${m}</span>`).replace(HABIT_RE,m=>`<span class="f">${m}</span>`); }
+  app.innerHTML=`
+  <div class="card" style="text-align:center">${ring}
+    <div class="muted small">Score for this lesson's focus areas</div>
+    ${worst&&worst.score<80?`<p style="margin:10px 0 0"><b>Next time, focus on:</b> ${esc(worst.label)}. ${esc(worst.tip)}</p>`:'<p style="margin:10px 0 0"><b>Great work!</b> Try a harder scenario or speak a little longer.</p>'}
+    ${best.length?`<p class="muted small" style="margin:6px 0 0">Strong: ${esc(best.join(', '))}</p>`:''}
+  </div>
+  <div class="card"><h2>Details</h2>
+    ${focusFirst.map(i=>`<div class="metric"><div class="ico">${i.ico}</div><div class="grow"><div class="row"><b class="grow">${esc(i.label)}${i.focus?'':' <span class="tag">extra</span>'}</b>${i.score!=null?`<span class="tag ${tagCls(i.score)}">${i.score}</span>`:''}</div>
+      <div class="val">${esc(i.value)}</div><div class="tip">${esc(i.tip)}</div>${i.score!=null?`<div class="bar"><i style="width:${i.score}%;background:${i.score>=80?'var(--good)':i.score>=50?'var(--ok)':'var(--bad)'}"></i></div>`:''}</div></div>`).join('')}
+    ${!R.faceOk&&S.settings.camera?'<div class="notice">Face feedback was not available this time (camera off or face tracker could not load).</div>':''}
+  </div>
+  ${R.contentHits&&R.contentHits.length?`<div class="card"><h2>Key phrase checklist</h2>${R.contentHits.map(h=>`<div class="row" style="padding:4px 0"><span>${h.ok?'✅':'⬜'}</span><span class="grow">${esc(h.g.filter(x=>x!=='?').map(x=>'“'+x+'”').join(' or ')||'a question')}</span></div>`).join('')}</div>`:''}
+  <div class="card"><h2>What the app heard</h2>
+    ${R.txOk?(tx?`<div class="tx">${tx}</div><p class="muted small">Fillers are highlighted in red. Speech-to-text is not perfect, especially with names.</p>`:'<p class="muted">No words recognised. Try speaking louder or check your internet connection.</p>'):'<p class="muted">Transcript was not available this time. Voice and face measures still worked.</p>'}
+  </div>
+  ${R.blob?`<div class="card"><h2>Replay</h2><video id="replay" controls playsinline style="width:100%;border-radius:12px;background:#000;${R.ctx&&R.blob.type.startsWith('video')?'transform:scaleX(-1)':''}"></video>
+    <p class="muted small">Watch once with sound, once with sound off (body language).</p><a class="btn ghost" id="dl">⬇ Save recording</a></div>`:''}
+  <div class="row" style="margin-bottom:16px"><a class="btn grow" href="#studio/${L.id}">🔁 Try again</a>${isLesson?`<a class="btn ghost grow" href="#lesson/${L.id}">Back to lesson</a>`:`<a class="btn ghost grow" href="#progress">Progress</a>`}</div>`;
+  if(R.blob){ const url=URL.createObjectURL(R.blob); $('#replay').src=url; const a=$('#dl'); a.href=url; a.download=`LetSpeakUp-${L.id}-${today()}.${R.blob.type.includes('mp4')?'mp4':'webm'}`; }
+}
+
+// ---------- Progress ----------
+function viewProgress(){
+  setNav('progress'); setHeader('Progress', `Started ${S.startDate}`);
+  const ss=S.sessions, last=ss.slice(-20);
+  const avg=ss.length?Math.round(ss.reduce((a,x)=>a+x.score,0)/ss.length):0;
+  let spark='';
+  if(last.length>=2){ const W=300,H=70,p=6; const pts=last.map((s,i)=>[p+i*(W-2*p)/(last.length-1), H-p-(s.score/100)*(H-2*p)]);
+    spark=`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="#2f6fb0" stroke-width="2.5" points="${pts.map(x=>x.join(',')).join(' ')}"/>${pts.map(x=>`<circle cx="${x[0]}" cy="${x[1]}" r="3" fill="#2f6fb0"/>`).join('')}</svg>`; }
+  const phraseN=Object.keys(S.phraseBest).length, phrase90=Object.values(S.phraseBest).filter(v=>v>=90).length;
+  const B=S.bench, b1=B[0], b2=B.length>1?B[B.length-1]:null;
+  const bkeys=[['pace','Pace'],['pauses','Pauses'],['fillers','Fillers'],['tone','Sentence endings'],['variety','Voice variety'],['smile','Smile'],['eye','Eye contact'],['steady','Steady head']];
+  app.innerHTML=`
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat"><b>${S.days.length}</b><span>Practice days</span></div>
+    <div class="stat"><b>${ss.length}</b><span>Studio sessions</span></div>
+    <div class="stat"><b>${avg||'–'}</b><span>Average score</span></div>
+  </div>
+  <div class="card"><h2>Last ${last.length} Studio scores</h2>${spark||'<p class="muted">Record at least two Studio sessions to see your trend.</p>'}</div>
+  <div class="card"><h2>Benchmark: first vs latest</h2>
+    ${!b1?`<p class="muted">Record your benchmark today (Day 1), then again on Day 28 to compare.</p><a class="btn" href="#studio/bench">🎯 Record benchmark</a>`:
+    `<table class="t"><tr><th>Measure</th><th class="num">${b1.date.slice(0,10)}</th><th class="num">${b2?b2.date.slice(0,10):'Latest'}</th></tr>
+      <tr><td><b>Overall score</b></td><td class="num"><span class="tag ${tagCls(b1.score)}">${b1.score}</span></td><td class="num">${b2?`<span class="tag ${tagCls(b2.score)}">${b2.score}</span>`:'–'}</td></tr>
+      ${bkeys.map(([k,n])=>`<tr><td>${n}</td><td class="num small">${esc(b1.metrics[k]?.v??'–')}</td><td class="num small">${b2?esc(b2.metrics[k]?.v??'–'):'–'}</td></tr>`).join('')}</table>
+      <div class="row wrap" style="margin-top:10px"><button class="btn ghost" data-play="${b1.id}">▶ Play first</button>${b2?`<button class="btn ghost" data-play="${b2.id}">▶ Play latest</button>`:''}<a class="btn" href="#studio/bench">🎯 Record again</a></div>
+      <video id="bplay" controls playsinline class="hide" style="width:100%;margin-top:10px;border-radius:12px;background:#000;transform:scaleX(-1)"></video>`}
+  </div>
+  <div class="card"><h2>Lessons</h2><table class="t"><tr><th>Lesson</th><th class="num">Done</th><th class="num">Best score</th><th class="num">Sessions</th></tr>
+    ${LESSONS.map(l=>{ const b=bestScore(l.id), n=ss.filter(x=>x.lesson==l.id).length; return `<tr><td><a href="#lesson/${l.id}">${l.id}. ${esc(l.title)}</a></td><td class="num">${S.done[l.id]?'✅':''}</td><td class="num">${b!=null?`<span class="tag ${tagCls(b)}">${b}</span>`:'–'}</td><td class="num">${n||'–'}</td></tr>`; }).join('')}</table></div>
+  <div class="card"><h2>Phrases</h2><p>${phraseN} phrases practised · <b>${phrase90}</b> at 90% or higher</p><a class="btn ghost" href="#warmup">🗣️ Phrase warm-up</a></div>`;
+  $$('[data-play]').forEach(b=>b.onclick=async()=>{ const blob=await idbGet('bench-'+b.dataset.play).catch(()=>null); const v=$('#bplay'); if(!blob){ toast('Recording not found on this phone'); return; } v.src=URL.createObjectURL(blob); v.classList.remove('hide'); v.play(); });
+}
+
+// ---------- Settings ----------
+function viewSettings(){
+  setNav('settings'); setHeader('Settings');
+  TTS.refresh();
+  const s=S.settings;
+  app.innerHTML=`
+  <div class="card"><h2>Speech</h2>
+    <label class="muted small">Speech-to-text accent</label>
+    <select id="sLang">${[['en-US','English (US)'],['en-GB','English (UK)'],['en-AU','English (Australia)'],['en-IN','English (India)'],['en-SG','English (Singapore)']].map(([v,n])=>`<option value="${v}" ${s.lang===v?'selected':''}>${n}</option>`).join('')}</select>
+    <p class="muted small">If your words are often misheard, try another accent setting.</p>
+    <label class="muted small">Model voice</label>
+    <select id="sVoice"><option value="">Automatic</option>${TTS.voices.map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>
+    <label class="muted small" style="display:block;margin-top:10px">Model voice speed: <b id="rateV">${s.rate}</b></label>
+    <input type="range" id="sRate" min="0.6" max="1.2" step="0.05" value="${s.rate}">
+    <button class="btn ghost" id="testVoice" style="margin-top:8px">🔊 Test voice</button>
+  </div>
+  <div class="card"><h2>Studio</h2>
+    <label class="check"><input type="checkbox" id="sCam" ${s.camera?'checked':''}><span>Use camera (smile, eye contact, steady head)</span></label>
+    <label class="check"><input type="checkbox" id="sTx" ${s.transcript?'checked':''}><span>Live transcript while recording (needs internet; turn off if your phone has problems)</span></label>
+  </div>
+  <div class="card"><h2>AI coach <span class="tag">Phase 2</span></h2>
+    <p class="muted">Coming soon: role-play with an AI partner and feedback on your answers. You will add your own free API key here. It stays on this phone only.</p>
+    <input type="password" disabled placeholder="API key (coming soon)">
+  </div>
+  <div class="card"><h2>Your data</h2>
+    <p class="muted small">Everything is saved on this phone only. Clearing Chrome's site data will delete it.</p>
+    <div class="row wrap"><button class="btn ghost" id="exp">⬇ Export backup</button><label class="btn ghost" style="cursor:pointer">⬆ Import<input type="file" id="imp" accept="application/json" class="hide"></label><button class="btn warn" id="reset">Reset all</button></div>
+  </div>
+  <p class="muted small" style="text-align:center">LetSpeakUp v1.0 · Phase 1<br>Camera and voice are analysed on your phone. Speech-to-text is done by Chrome (Google).</p>`;
+  $('#sLang').onchange=e=>{ s.lang=e.target.value; save(); };
+  $('#sVoice').onchange=e=>{ s.voice=e.target.value; save(); };
+  $('#sRate').oninput=e=>{ s.rate=+e.target.value; $('#rateV').textContent=s.rate; save(); };
+  $('#testVoice').onclick=()=>TTS.speak("Nice to meet you. I'm looking forward to working with your team.");
+  $('#sCam').onchange=e=>{ s.camera=e.target.checked; save(); };
+  $('#sTx').onchange=e=>{ s.transcript=e.target.checked; save(); };
+  $('#exp').onclick=()=>{ const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='LetSpeakUp-backup-'+today()+'.json'; a.click(); };
+  $('#imp').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!d||!d.settings) throw 0; localStorage.setItem(KEY,JSON.stringify(d)); S=load(); toast('Backup imported'); viewSettings(); }catch(err){ toast('Not a valid backup file'); } };
+  $('#reset').onclick=async()=>{ if(!confirm('Delete all progress, scores and recordings on this phone?')) return; try{ localStorage.removeItem(KEY); await idbClear(); }catch(e){} S=load(); S.startDate=today(); save(); toast('All data cleared'); location.hash='#home'; };
+}
+
+// ---------- Boot ----------
+route();
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
