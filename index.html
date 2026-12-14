@@ -373,18 +373,33 @@ async function idbGet(k){ const db=await idb(); return new Promise((res,rej)=>{ 
 async function idbClear(){ const db=await idb(); return new Promise((res)=>{ const tx=db.transaction('rec','readwrite'); tx.objectStore('rec').clear(); tx.oncomplete=()=>res(); }); }
 
 // ---------- Text-to-speech ----------
+const IS_WEBVIEW = /; wv\)|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
 const TTS = {
-  voices:[],
-  refresh(){ try{ this.voices = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ this.voices=[]; } },
-  pick(){ const want=S.settings.voice; return this.voices.find(v=>v.voiceURI===want) || this.voices.find(v=>v.lang.replace('_','-')===S.settings.lang) || this.voices[0] || null; },
+  voices:[], all:[], cur:null, lastOk:null,
+  refresh(){ try{ this.all=speechSynthesis.getVoices(); this.voices=this.all.filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ this.voices=[]; this.all=[]; } },
+  pick(){ const want=S.settings.voice; const norm=l=>l.replace('_','-').toLowerCase();
+    return this.voices.find(v=>v.voiceURI===want) || this.voices.find(v=>norm(v.lang)===S.settings.lang.toLowerCase()) || this.voices.find(v=>/en-(us|gb)/i.test(norm(v.lang))) || this.voices[0] || null; },
   speak(text, onend){
-    if(!('speechSynthesis' in window)){ toast('Text-to-speech not available'); onend&&onend(); return; }
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text); const v=this.pick(); if(v){u.voice=v; u.lang=v.lang;} else u.lang=S.settings.lang;
-    u.rate=S.settings.rate; u.onend=()=>onend&&onend(); u.onerror=()=>onend&&onend();
-    speechSynthesis.speak(u);
+    if(!('speechSynthesis' in window)){ ttsFail('none'); onend&&onend(); return; }
+    const ss=speechSynthesis; this.refresh();
+    const go=()=>{
+      const u=new SpeechSynthesisUtterance(text); const v=this.pick();
+      if(v){ u.voice=v; u.lang=v.lang.replace('_','-'); } else u.lang=S.settings.lang;
+      u.rate=S.settings.rate; let started=false;
+      u.onstart=()=>{ started=true; this.lastOk=true; };
+      u.onend=()=>{ this.cur=null; onend&&onend(); };
+      u.onerror=e=>{ this.cur=null; if(e.error!=='interrupted'&&e.error!=='canceled'){ ttsFail(e.error); } onend&&onend(); };
+      this.cur=u;                       // keep a reference (Android drops unreferenced utterances)
+      try{ ss.resume(); }catch(e){}
+      ss.speak(u);
+      setTimeout(()=>{ if(!started && this.cur===u && !ss.speaking){ this.lastOk=false; ttsFail('silent'); } }, 3000);
+    };
+    if(ss.speaking||ss.pending){ ss.cancel(); setTimeout(go,250); } else go();
   }
 };
+function ttsFail(code){
+  toast(IS_WEBVIEW?'Voice does not work inside this in-app browser. Open the link in Chrome.':'No voice played. Tap Settings → Speech check for help.', 4500);
+}
 if('speechSynthesis' in window){ TTS.refresh(); speechSynthesis.onvoiceschanged=()=>TTS.refresh(); }
 
 // ---------- Speech recognition ----------
@@ -397,16 +412,50 @@ function lcsMatch(target, spoken){
   while(i<n&&j<m){ if(target[i]===spoken[j]){hit[i]=true;i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
   return hit;
 }
-function listenOnce(){
+let micPrimed=false;
+async function primeMic(){
+  if(micPrimed) return;
+  try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(t=>t.stop()); micPrimed=true; await sleep(300); }
+  catch(e){ throw new Error('not-allowed'); }
+}
+function listenRaw(){
   return new Promise((resolve,reject)=>{
     if(!SR) return reject(new Error('unsupported'));
     const r=new SR(); r.lang=S.settings.lang; r.interimResults=false; r.maxAlternatives=4; r.continuous=false;
     let done=false;
-    r.onresult=e=>{ done=true; const alts=[...e.results[0]].map(a=>a.transcript); resolve(alts); };
+    r.onresult=e=>{ if(done) return; done=true; const alts=[...e.results[0]].map(a=>a.transcript); resolve(alts); };
     r.onerror=e=>{ if(!done){ done=true; reject(new Error(e.error||'error')); } };
     r.onend=()=>{ if(!done){ done=true; resolve([]); } };
-    try{ r.start(); }catch(e){ reject(e); }
+    try{ r.start(); }catch(e){ done=true; reject(new Error('aborted')); }
   });
+}
+async function listenOnce(){
+  if(!SR) throw new Error('unsupported');
+  try{ if(speechSynthesis.speaking||speechSynthesis.pending){ speechSynthesis.cancel(); await sleep(400); } }catch(e){}
+  await primeMic();
+  try{ return await listenRaw(); }
+  catch(e){
+    if(['aborted','audio-capture','network'].includes(e.message)){ await sleep(600); return await listenRaw(); }  // one automatic retry
+    throw e;
+  }
+}
+const SR_MSG = {
+  'not-allowed':'Microphone permission is blocked. In Chrome: ⋮ → Settings → Site settings → Microphone → allow this site.',
+  'service-not-allowed':'Speech-to-text service is not available. Check that the Google app is installed and updated.',
+  'network':'Speech-to-text needs internet. Check your connection.',
+  'aborted':'Speech-to-text was stopped by the phone. See Speech check for the fix.',
+  'audio-capture':'Another app is using the microphone. Close it and try again.',
+  'unsupported':'Speech-to-text is not supported in this browser. Open the app in Chrome.',
+  'language-not-supported':'This accent setting is not supported. Change it in Settings.'
+};
+async function recordClip(sec){
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(st, mt?{mimeType:mt}:undefined), ch=[];
+  rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  const done=new Promise(r=>rec.onstop=()=>r(new Blob(ch,{type:rec.mimeType||'audio/webm'})));
+  rec.start(); await sleep(sec*1000); rec.stop(); st.getTracks().forEach(t=>t.stop());
+  return done;
 }
 
 // ---------- Router & shell ----------
@@ -430,6 +479,7 @@ function route(){
   if(v==='progress') return viewProgress();
   if(v==='settings') return viewSettings();
   if(v==='warmup') return viewWarmup();
+  if(v==='help') return viewHelp();
   return viewHome();
 }
 
@@ -451,7 +501,7 @@ function viewHome(){
   const d=dayNumber(), w=weekNumber(), nl=nextLesson(), doneN=LESSONS.filter(l=>S.done[dk(l.id)]).length;
   const r = S.routine[today()] || [false,false,false,false];
   const items=["Warm-up: read one paragraph aloud slowly (2 min)","Shadowing: repeat a short English clip (5 min)","Lesson work: phrases + drill (6 min)","Record one practice in the Studio (2 min)"];
-  app.innerHTML = `
+  app.innerHTML = (IS_WEBVIEW?`<div class="notice"><b>Open in Chrome:</b> voice features do not work inside this in-app browser. Tap ⋮ → <b>Open in Chrome</b>.</div>`:'')+`
   <div class="grid3" style="margin-bottom:14px">
     <div class="stat"><b>${d>28?'✓':d}</b><span>${d>28?'Course done':'Day of 28'}</span></div>
     <div class="stat"><b>${streak()}🔥</b><span>Day streak</span></div>
@@ -502,8 +552,6 @@ function bindPhrases(root){
     $('[data-act=play]',row).onclick=()=>TTS.speak(say);
     const recBtn=$('[data-act=rec]',row);
     recBtn.onclick=async()=>{
-      if(!SR){ toast('Speech recognition not supported. Use Chrome.'); return; }
-      try{ speechSynthesis.cancel(); }catch(e){}
       recBtn.classList.add('listening'); $('.res',row).innerHTML='<span class="muted">Listening… say the phrase</span>';
       try{
         const alts=await listenOnce();
@@ -521,7 +569,11 @@ function bindPhrases(root){
       }catch(err){
         recBtn.classList.remove('listening');
         const m=String(err.message||err);
-        $('.res',row).innerHTML=`<span class="muted">${m==='not-allowed'?'Microphone permission blocked. Allow it in Chrome settings.':m==='network'?'Speech-to-text needs internet.':'Could not listen ('+esc(m)+'). Try again.'}</span>`;
+        $('.res',row).innerHTML=`<div class="notice" style="margin:6px 0">${esc(SR_MSG[m]||('Could not listen ('+m+'). Try again.'))} <a href="#help">Speech check ›</a></div>
+          <button class="btn ghost" data-act="selfrec" style="min-height:38px;padding:6px 12px;font-size:14px">🎙 Record 5 s &amp; listen to yourself instead</button>`;
+        $('[data-act=selfrec]',row).onclick=async(ev)=>{ const b=ev.currentTarget; b.disabled=true; b.textContent='🔴 Recording… say the phrase';
+          try{ const blob=await recordClip(5); const a=new Audio(URL.createObjectURL(blob)); b.textContent='▶ Playing your voice…'; a.onended=()=>{ b.disabled=false; b.textContent='🎙 Record again'; }; a.play(); markDay(); }
+          catch(e){ b.textContent='Microphone not available'; } };
       }
     };
   });
@@ -1003,6 +1055,46 @@ function viewProgress(){
   $$('[data-play]').forEach(b=>b.onclick=async()=>{ const blob=await idbGet('bench-'+b.dataset.play).catch(()=>null); const v=$('#bplay'); if(!blob){ toast('Recording not found on this phone'); return; } v.src=URL.createObjectURL(blob); v.classList.remove('hide'); v.play(); });
 }
 
+// ---------- Speech check (diagnostics) ----------
+function viewHelp(){
+  setNav('settings'); setHeader('Speech check', 'Find out why voice is not working', '#settings');
+  TTS.refresh();
+  const ua=navigator.userAgent, isChrome=/Chrome\//.test(ua)&&!/EdgA|SamsungBrowser|OPR|MiuiBrowser|HuaweiBrowser|HeyTapBrowser/.test(ua);
+  const standalone=matchMedia('(display-mode: standalone)').matches;
+  const ok=(b)=>b?'<span class="tag good">OK</span>':'<span class="tag bad">Problem</span>';
+  app.innerHTML=`
+  <div class="card"><h2>1. Browser</h2>
+    <table class="t"><tr><td>Google Chrome</td><td class="num">${ok(isChrome&&!IS_WEBVIEW)}</td></tr>
+    <tr><td>Not an in-app browser</td><td class="num">${ok(!IS_WEBVIEW)}</td></tr>
+    <tr><td>Speech-to-text available</td><td class="num">${ok(!!SR)}</td></tr>
+    <tr><td>Voices for listening (English)</td><td class="num">${TTS.voices.length?`<span class="tag good">${TTS.voices.length}</span>`:'<span class="tag bad">0</span>'}</td></tr>
+    <tr><td>Installed app mode</td><td class="num">${standalone?'Yes':'No'}</td></tr></table>
+    ${IS_WEBVIEW||!isChrome?'<div class="notice">Open <b>fadhilmarzuki.github.io/LetSpeakUp</b> directly in <b>Google Chrome</b>. Other browsers and in-app browsers (WhatsApp, Facebook, Telegram) do not support the voice features.</div>':''}
+  </div>
+  <div class="card"><h2>2. Test each part</h2>
+    <div class="row wrap"><button class="btn ghost" id="hT">🔊 Test voice</button><button class="btn ghost" id="hM">🎙 Test microphone</button><button class="btn ghost" id="hS">🗣 Test speech-to-text</button></div>
+    <div id="hOut" class="prompt" style="margin-top:10px">Tap a test. Results appear here.</div>
+  </div>
+  <div class="card"><h2>3. Fix for Android (Honor, Huawei, Xiaomi, Oppo, Vivo…)</h2>
+    <p class="muted small" style="margin-top:0">Voice and speech-to-text in Chrome use Google's speech engine. Many phones use their own engine by default, so Chrome stays silent or stops listening ("aborted").</p>
+    <ol class="clean" style="padding-left:22px">
+      <li>Play Store: install or update <b>Speech Recognition &amp; Synthesis from Google</b> (also called <i>Speech Services by Google</i>) and the <b>Google</b> app.</li>
+      <li>Phone <b>Settings</b> → search <b>"text-to-speech"</b> → Preferred engine → choose <b>Speech Services by Google</b>. Tap ⚙ next to it → Install voice data → <b>English (United States)</b>.</li>
+      <li>Phone <b>Settings</b> → Apps → <b>Chrome</b> → Permissions → <b>Microphone: Allow</b>.</li>
+      <li>In Chrome: ⋮ → Settings → Site settings → Microphone → make sure this site is <b>allowed</b>.</li>
+      <li>Phone <b>Settings</b> → Apps → <b>Speech Services by Google</b> → Permissions → <b>Microphone: Allow</b>.</li>
+      <li>Close Chrome completely, open it again, and repeat the tests above.</li>
+    </ol>
+    <p class="muted small">Langkah ringkas (BM): pasang/kemas kini <b>Speech Services by Google</b>, jadikan ia enjin <i>text-to-speech</i> utama dan muat turun suara English (US), benarkan mikrofon untuk Chrome dan Speech Services, kemudian buka semula Chrome.</p>
+  </div>`;
+  const out=$('#hOut'); const say=h=>out.innerHTML=h;
+  $('#hT').onclick=()=>{ say('Playing… you should hear: "Hello, this is your speaking coach."'); TTS.lastOk=null; TTS.speak('Hello, this is your speaking coach.');
+    setTimeout(()=>{ say(TTS.lastOk?'✅ Voice works.':'❌ No voice played. Do steps 1–2 in the fix list, then try again.'); },3500); };
+  $('#hM').onclick=async()=>{ say('🔴 Recording 3 seconds… say anything.'); try{ const b=await recordClip(3); const a=new Audio(URL.createObjectURL(b)); say('▶ Playing back your voice… If you hear yourself, the microphone works.'); a.play(); }catch(e){ say('❌ Microphone blocked or not available. Do steps 3–4 in the fix list.'); } };
+  $('#hS').onclick=async()=>{ say('🎤 Listening… say: "Nice to meet you".'); try{ const alts=await listenOnce(); say(alts.length?`✅ Speech-to-text works. Heard: “${esc(alts[0])}”`:'⚠️ Nothing heard. Speak louder and closer to the phone.'); }
+    catch(e){ const m=String(e.message||e); say(`❌ Error: <b>${esc(m)}</b><br>${esc(SR_MSG[m]||'')}<br>${m==='aborted'||m==='service-not-allowed'?'Do steps 1, 2 and 5 in the fix list.':''}`); } };
+}
+
 // ---------- Settings ----------
 function viewSettings(){
   setNav('settings'); setHeader('Settings');
@@ -1023,7 +1115,7 @@ function viewSettings(){
     <select id="sVoice"><option value="">Automatic</option>${TTS.voices.map(v=>`<option value="${esc(v.voiceURI)}" ${s.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>
     <label class="muted small" style="display:block;margin-top:10px">Model voice speed: <b id="rateV">${s.rate}</b></label>
     <input type="range" id="sRate" min="0.6" max="1.2" step="0.05" value="${s.rate}">
-    <button class="btn ghost" id="testVoice" style="margin-top:8px">🔊 Test voice</button>
+    <div class="row wrap" style="margin-top:8px"><button class="btn ghost" id="testVoice">🔊 Test voice</button><a class="btn ghost" href="#help">🩺 Speech check</a></div>
   </div>
   <div class="card"><h2>Studio</h2>
     <label class="check"><input type="checkbox" id="sCam" ${s.camera?'checked':''}><span>Use camera (smile, eye contact, steady head)</span></label>
@@ -1037,7 +1129,7 @@ function viewSettings(){
     <p class="muted small">Everything is saved on this phone only. Clearing Chrome's site data will delete it.</p>
     <div class="row wrap"><button class="btn ghost" id="exp">⬇ Export backup</button><label class="btn ghost" style="cursor:pointer">⬆ Import<input type="file" id="imp" accept="application/json" class="hide"></label><button class="btn warn" id="reset">Reset all</button></div>
   </div>
-  <p class="muted small" style="text-align:center">LetSpeakUp v1.1 · Phase 1<br>Camera and voice are analysed on your phone. Speech-to-text is done by Chrome (Google).</p>`;
+  <p class="muted small" style="text-align:center">LetSpeakUp v1.2 · Phase 1<br>Camera and voice are analysed on your phone. Speech-to-text is done by Chrome (Google).</p>`;
   $('#sName').oninput=e=>{ s.name=e.target.value; save(); };
   $('#sLang').onchange=e=>{ s.lang=e.target.value; save(); };
   $('#sVoice').onchange=e=>{ s.voice=e.target.value; save(); };
