@@ -2,7 +2,7 @@
 
 LetSpeakUp is a personal English speaking coach that runs as a web app on your phone (PWA). It has 13 lessons, from first impressions to listening like a leader, and gives live feedback from the phone's camera and microphone.
 
-**App:** https://fadhilmarzuki.github.io/letspeakup/
+**App:** https://fadhilmarzuki.github.io/LetSpeakUp/
 
 ## Phase 1 features
 - 13 lessons, each with a goal, a Malay summary, key ideas, phrases, a model answer, a drill and a self-check
